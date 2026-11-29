@@ -23,6 +23,71 @@ let editingId = null;
 let selectedDate = null;
 let selectedEvent = null;
 
+// 브라우저에서 FastAPI 상태 확인 요청을 보내 자동 기동 유도
+const FASTAPI_HEALTH_URL =
+  'https://pknu-planner-swe-project-api.onrender.com/health';
+
+let fastAPIReadyPromise = null;
+
+// 브라우저에서 FastAPI 기동 요청
+async function wakeUpFastAPI() {
+  if (fastAPIReadyPromise) {
+    return fastAPIReadyPromise;
+  }
+
+  fastAPIReadyPromise = (async () => {
+    const deadline = Date.now() + 120000;
+
+    while (Date.now() < deadline) {
+      try {
+        // CORS 응답을 읽지 않는 방식으로 기동 요청
+        // 성공 여부는 이 요청만으로 확인하지 않음
+        await fetch(FASTAPI_HEALTH_URL, {
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(15000)
+        });
+
+        // 기존 Express 프록시를 통해 FastAPI 준비 상태 확인
+        const { data } = await window.teamSupabase.auth.getSession();
+
+        if (!data.session) {
+          throw new Error('로그인이 필요합니다.');
+        }
+
+        const response = await fetch('/api/team/timetables', {
+          headers: {
+            Authorization: `Bearer ${data.session.access_token}`
+          }
+        });
+
+        if (response.ok) {
+          return;
+        }
+
+      } catch (error) {
+        console.warn('FastAPI 기동 확인 중:', error.message);
+      }
+
+      await new Promise(resolve =>
+        setTimeout(resolve, 5000)
+      );
+    }
+
+    throw new Error(
+      'FastAPI 서버 준비 시간이 초과되었습니다.'
+    );
+  })();
+
+  try {
+    await fastAPIReadyPromise;
+  } catch (error) {
+    // 실패했다면 다음에 다시 시도할 수 있도록 초기화
+    fastAPIReadyPromise = null;
+    throw error;
+  }
+}
+
 // 팀 FastAPI 호출
 async function fetchTeamAPI(path, method = 'GET', body) {
   // Supabase 로그인 세션 가져오기
@@ -356,6 +421,9 @@ async function loadAllCalendarEvents(fetchInfo) {
   if (!data.session) {
     return [];
   }
+
+  // FastAPI 서버 준비 확인
+  await wakeUpFastAPI(); 
 
   // 대표 시간표 조회
   let timetable = null;
