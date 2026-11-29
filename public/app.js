@@ -24,7 +24,8 @@ let selectedDate = null;
 let selectedEvent = null;
 
 // 팀 FastAPI 호출
-async function fetchTeamAPI(path) {
+async function fetchTeamAPI(path, method = 'GET', body) {
+  // Supabase 로그인 세션 가져오기
   const { data, error } =
     await window.teamSupabase.auth.getSession();
 
@@ -32,19 +33,146 @@ async function fetchTeamAPI(path) {
     throw new Error('로그인이 필요합니다.');
   }
 
-  const token = data.session.access_token;
-
-  const response = await fetch(`/api/team/${path}`, {
+  const options = {
+    method,
     headers: {
-      Authorization: `Bearer ${token}`
+      Authorization: `Bearer ${data.session.access_token}`
     }
-  });
+  };
+
+  // POST, PUT 등 요청에 JSON 데이터 포함
+  if (body !== undefined) {
+    options.headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(`/api/team/${path}`, options);
 
   if (!response.ok) {
-    throw new Error(`팀 API 요청 실패: ${response.status}`);
+    let message = `API 요청 실패 (${response.status})`;
+
+    try {
+      const result = await response.json();
+
+      if (typeof result.detail === 'string') {
+        message += `: ${result.detail}`;
+      } else if (typeof result.error === 'string') {
+        message += `: ${result.error}`;
+      }
+    } catch {
+      // JSON이 아닌 오류 응답 처리
+    }
+
+    throw new Error(message);
+  }
+
+  // 삭제 API는 204 No Content 반환
+  if (response.status === 204) {
+    return null;
   }
 
   return response.json();
+}
+
+
+// 날짜에 일수 더하기
+function addDays(dateString, days) {
+  const date = new Date(`${dateString}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+// 일정 등록·수정 폼 → FastAPI 형식
+function toApiEvent(body) {
+  const isAllDay = !body.start_time && !body.end_time;
+
+  const startsAt = isAllDay
+    ? `${body.start_date}T00:00:00+09:00`
+    : `${body.start_date}T${body.start_time}:00+09:00`;
+
+  const endsAt = isAllDay
+    ? `${addDays(body.end_date, 1)}T00:00:00+09:00`
+    : `${body.end_date}T${body.end_time}:00+09:00`;
+
+  return {
+    title: body.title,
+    description: body.description || null,
+    starts_at: startsAt,
+    ends_at: endsAt,
+    location: body.location || null,
+    color: body.color
+  };
+}
+
+// Supabase ISO 날짜 → 한국 날짜·시간
+function toKoreanDateTime(isoString) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(new Date(isoString));
+
+  const values = Object.fromEntries(
+    parts.map(part => [part.type, part.value])
+  );
+
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    time: `${values.hour}:${values.minute}`
+  };
+}
+
+// Supabase 개인 일정 → FullCalendar 이벤트
+function convertPersonalEvents(events) {
+  return events.map(event => {
+    const start = toKoreanDateTime(event.starts_at);
+    const end = toKoreanDateTime(event.ends_at);
+
+    // 현재 API에는 all_day 필드가 없으므로
+    // 자정~자정 일정을 종일 일정으로 간주
+    const allDay =
+      start.time === '00:00' &&
+      end.time === '00:00';
+
+    // 종일 일정의 종료일은 사용자에게 포함된 날짜로 표시
+    const endDate = allDay
+      ? addDays(end.date, -1)
+      : end.date;
+
+    return {
+      id: `personal-${event.id}`,
+      title: event.title,
+
+      start: allDay
+        ? start.date
+        : `${start.date}T${start.time}:00`,
+
+      // FullCalendar의 종료일은 미포함
+      end: allDay
+        ? end.date
+        : `${end.date}T${end.time}:00`,
+
+      allDay,
+      backgroundColor: event.color,
+      borderColor: event.color,
+
+      extendedProps: {
+        type: 'personal',
+        originalId: event.id,
+        startDate: start.date,
+        endDate,
+        startTime: allDay ? '' : start.time,
+        endTime: allDay ? '' : end.time,
+        location: event.location || '',
+        description: event.description || '',
+        eventColor: event.color
+      }
+    };
+  });
 }
 
 // 강의 시간 형식 변환
@@ -216,71 +344,59 @@ async function loadAllCalendarEvents(fetchInfo) {
   const startDate = fetchInfo.startStr.slice(0, 10);
   const endDate = fetchInfo.endStr.slice(0, 10);
 
-  // 기존 SQLite 개인 일정
-  const response = await fetch('/api/events');
-
-  if (!response.ok) {
-    throw new Error('개인 일정을 불러오지 못했습니다.');
-  }
-
-  const personalEvents = await response.json();
-
-  const formattedPersonalEvents = personalEvents.map(event => ({
-    ...event,
-    id: `personal-${event.id}`,
-    extendedProps: {
-      ...event.extendedProps,
-      type: 'personal',
-      originalId: event.id
-    }
-  }));
-
-  // 로그인 여부 확인
-  const { data: { session } } =
+  // 로그인 상태 확인
+  const { data, error } =
     await window.teamSupabase.auth.getSession();
 
-  // 로그인하지 않은 경우 개인 일정만 표시
-  if (!session) {
-    return formattedPersonalEvents;
+  if (error) {
+    throw error;
   }
+
+  // 로그인하지 않은 경우 캘린더 데이터 표시 안 함
+  if (!data.session) {
+    return [];
+  }
+
+  // 대표 시간표 조회
+  let timetable = null;
 
   try {
-    // 팀 시간표 목록 조회
     const timetables = await fetchTeamAPI('timetables');
 
-    if (!timetables.length) {
-      return formattedPersonalEvents;
+    if (Array.isArray(timetables)) {
+      timetable =
+        timetables.find(t => t.is_primary) || timetables[0] || null;
     }
-
-    const timetable =
-      timetables.find(t => t.is_primary) || timetables[0];
-
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-      timetable_id: String(timetable.id)
-    });
-
-    // 등록한 강의 일정 조회
-    const data = await fetchTeamAPI(
-      `calendar?${params.toString()}`
-    );
-
-    const lectureEvents = convertLectureEvents(data);
-
-    return [
-      ...formattedPersonalEvents,
-      ...lectureEvents
-    ];
-
   } catch (error) {
-    console.error('강의 일정 조회 실패:', error);
-
-    // 강의 API에 문제가 있어도 개인 일정은 유지
-    return formattedPersonalEvents;
+    console.error('시간표 목록 조회 실패:', error);
+    // 개인 일정 조회는 계속 진행
   }
-}
 
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate
+  });
+
+  if (timetable) {
+    params.set('timetable_id', String(timetable.id));
+  }
+
+  // Supabase 개인 일정 + 선택한 강의 일정 조회
+  const result = await fetchTeamAPI(
+    `calendar?${params.toString()}`
+  );
+
+  const personalEvents = convertPersonalEvents(
+    result.personal_events || []
+  );
+
+  const lectureEvents = convertLectureEvents(result);
+
+  return [
+    ...personalEvents,
+    ...lectureEvents
+  ];
+}
 
 function localDateString(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
@@ -471,64 +587,95 @@ for (const modal of [dateDialog, detailDialog, dialog]) {
   });
 }
 
-async function sendRequest(url, method, body) {
-  const response = await fetch(url, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {})
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || '서버 오류가 발생했습니다.');
-  return data;
-}
-
 // 새 일정은 POST, 수정은 PUT
 form.addEventListener('submit', async event => {
   event.preventDefault();
   formError.textContent = '';
+
   const body = {
-  title: titleInput.value.trim(),
-  start_date: startInput.value,
-  end_date: endInput.value,
-  start_time: allDayInput.checked ? '' : startTimeInput.value,
-  end_time: allDayInput.checked ? '' : endTimeInput.value,
-  location: locationInput.value.trim(),
-  color: colorInput.value,
-  description: descriptionInput.value
-};
-  if ((body.start_time === '') !== (body.end_time === '')) {
-    formError.textContent = '시작 시간과 종료 시간을 모두 입력하거나 둘 다 비워 주세요.';
+    title: titleInput.value.trim(),
+    start_date: startInput.value,
+    end_date: endInput.value,
+    start_time: allDayInput.checked ? '' : startTimeInput.value,
+    end_time: allDayInput.checked ? '' : endTimeInput.value,
+    location: locationInput.value.trim(),
+    color: colorInput.value,
+    description: descriptionInput.value
+  };
+
+  // 입력값 검증
+  if (!body.title) {
+    formError.textContent = '제목을 입력하세요.';
     return;
   }
-  if (body.start_time && `${body.end_date}T${body.end_time}` <= `${body.start_date}T${body.start_time}`) {
-    formError.textContent = '종료 날짜·시간은 시작 날짜·시간보다 늦어야 합니다.';
+
+  if (!body.start_date || !body.end_date ||
+      body.end_date < body.start_date) {
+    formError.textContent = '시작 날짜와 종료 날짜를 확인하세요.';
     return;
   }
-  if (!body.title || body.end_date < body.start_date) {
-    formError.textContent = '제목과 날짜를 확인하세요. 종료일은 시작일보다 빠를 수 없습니다.';
-    return;
+
+  if (!allDayInput.checked) {
+    if (!body.start_time || !body.end_time) {
+      formError.textContent = '시작·종료 시간을 입력하세요.';
+      return;
+    }
+
+    if (
+      `${body.end_date}T${body.end_time}` <=
+      `${body.start_date}T${body.start_time}`
+    ) {
+      formError.textContent =
+        '종료 날짜·시간은 시작 날짜·시간보다 늦어야 합니다.';
+      return;
+    }
   }
+
   try {
-    const url = editingId ? `/api/events/${editingId}` : '/api/events';
-    await sendRequest(url, editingId ? 'PUT' : 'POST', body);
+    const apiBody = toApiEvent(body);
+
+    if (editingId !== null) {
+      // 기존 개인 일정 수정
+      await fetchTeamAPI(
+        `events/${editingId}`,
+        'PUT',
+        apiBody
+      );
+    } else {
+      // 새로운 개인 일정 등록
+      await fetchTeamAPI('events', 'POST', apiBody);
+    }
+
     dialog.close();
+    editingId = null;
     calendar.refetchEvents();
+
   } catch (error) {
+    console.error('개인 일정 저장 실패:', error);
     formError.textContent = error.message;
   }
 });
 
 // 실제 삭제 요청을 공통 함수로 관리
 async function removeEvent(id, errorElement, modal) {
-  if (!id || !confirm('이 일정을 삭제하시겠습니까?')) return;
+  if (!id || !confirm('이 일정을 삭제하시겠습니까?')) {
+    return;
+  }
+
   errorElement.textContent = '';
+
   try {
-    await sendRequest(`/api/events/${id}`, 'DELETE');
+    // FastAPI를 통해 Supabase 일정 삭제
+    await fetchTeamAPI(`events/${id}`, 'DELETE');
+
     modal.close();
     selectedEvent = null;
     editingId = null;
+
     calendar.refetchEvents();
+
   } catch (error) {
+    console.error('개인 일정 삭제 실패:', error);
     errorElement.textContent = error.message;
   }
 }
