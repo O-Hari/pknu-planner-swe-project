@@ -535,22 +535,64 @@ const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), 
   },
   datesSet: info => {
     if (info.view.type === 'timeGridWeek') {
-      calendar.setOption('height', 650);  // 주간 뷰: 고정 높이 → 내부 스크롤 생김
-      setTimeout(() => {
-        const timedEvents = calendar.getEvents().filter(e =>
-          !e.allDay && e.start >= info.start && e.start < info.end
-        );
-        if (!timedEvents.length) return;
-        const earliest = timedEvents.reduce((a, b) => a.start < b.start ? a : b);
-        const d = new Date(earliest.start);
-        d.setMinutes(d.getMinutes() - 30);  // 30분 여유 두고 스크롤
-        const h = Math.max(0, d.getHours());
-        const m = d.getMinutes() < 0 ? 0 : d.getMinutes();
-        calendar.scrollToTime({ hours: h, minutes: m });
-      }, 200);
+      // 주간 캘린더 높이 고정
+      calendar.setOption('height', 650);
     } else {
-      calendar.setOption('height', 'auto');  // 월간 뷰: 원래대로
+      // 월간 캘린더 높이 자동 조절
+      calendar.setOption('height', 'auto');
     }
+  },
+
+  // 개인 일정과 강의 일정을 모두 고려한 자동 스크롤
+  eventsSet: events => {
+    if (calendar.view.type !== 'timeGridWeek') {
+      return;
+    }
+
+    const viewStart = calendar.view.activeStart;
+    const viewEnd = calendar.view.activeEnd;
+
+    // 현재 주간에 해당하는 시간 지정 일정만 선택
+    const timedEvents = events.filter(event =>
+      !event.allDay &&
+      event.start &&
+      event.start < viewEnd &&
+      (event.end || event.start) > viewStart
+    );
+
+    if (timedEvents.length === 0) {
+      return;
+    }
+
+    // 날짜는 무시하고 시작 시각(시:분)만 비교
+    const getStartMinutes = event => {
+      const date = event.start;
+
+      return date.getHours() * 60 + date.getMinutes();
+    };
+
+    // 개인 일정과 강의 일정 중
+    // 가장 이른 시작 시각 찾기
+    const earliestMinutes = Math.min(
+      ...timedEvents.map(getStartMinutes)
+    );
+
+    // 가장 이른 시각보다 30분 위로 스크롤
+    const scrollMinutes = Math.max(
+      0,
+      earliestMinutes - 30
+    );
+
+    requestAnimationFrame(() => {
+      if (calendar.view.type !== 'timeGridWeek') {
+        return;
+      }
+
+      calendar.scrollToTime({
+        hours: Math.floor(scrollMinutes / 60),
+        minutes: scrollMinutes % 60
+      });
+    });
   }
 });
 calendar.render();  // 실제 화면에 그리기
