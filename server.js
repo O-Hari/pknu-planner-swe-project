@@ -180,6 +180,35 @@ app.all('/api/team/*path', async (req, res) => {
   }
 });
 
+// Express에서 FastAPI 서버의 상태만 직접 확인하기 위한 api
+app.get('/api/debug/team-health', async (req, res) => {
+  try {
+    const url = new URL('/health', TEAM_API_URL);
+
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(90000)
+    });
+
+    const body = await response.text();
+
+    console.log('FastAPI health 응답:', response.status);
+
+    return res.json({
+      targetHost: url.hostname,
+      status: response.status,
+      body: body.slice(0, 200)
+    });
+
+  } catch (error) {
+    console.error('FastAPI health 연결 실패:', error);
+
+    return res.status(502).json({
+      error: error.message,
+      cause: error.cause?.code || null
+    });
+  }
+});
+
 // Render 또는 로컬 포트 사용
 const PORT = process.env.PORT || 3000;
 
