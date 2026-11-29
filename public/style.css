@@ -527,3 +527,42 @@ textarea {
 .fc .fc-timegrid-event {
   border-radius: 6px;
 }
+
+/* 로그인 / 회원가입 화면 전환 */
+.auth-switch {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.auth-link {
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  color: #2563eb;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+#signupMessage {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  color: #2563eb;
+}
+
+#signupMessage.error {
+  color: #dc2626;
+}
+
+#signupSubmitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

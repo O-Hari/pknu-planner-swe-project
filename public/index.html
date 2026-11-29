@@ -146,29 +146,64 @@
       <h2>로그인</h2>
 
       <label for="loginEmail">이메일</label>
-      <input
-        id="loginEmail"
-        type="email"
-        autocomplete="username"
-        required
-      >
+      <input id="loginEmail" type="email"
+            autocomplete="username" required>
 
       <label for="loginPassword">비밀번호</label>
-      <input
-        id="loginPassword"
-        type="password"
-        autocomplete="current-password"
-        required
-      >
+      <input id="loginPassword" type="password"
+            autocomplete="current-password" required>
 
       <p id="loginError" role="alert"></p>
 
       <div class="actions">
-        <button id="loginCancelBtn" type="button" class="secondary">
-          취소
-        </button>
+        <button id="loginCancelBtn" type="button"
+                class="secondary">취소</button>
         <button type="submit">로그인</button>
       </div>
+
+      <p class="auth-switch">
+        계정이 없으신가요?
+        <button id="openSignupBtn" type="button"
+                class="auth-link">회원가입</button>
+      </p>
+    </form>
+  </dialog>
+
+  <!-- 회원가입 다이얼로그 -->
+  <dialog id="signupDialog">
+    <form id="signupForm">
+      <h2>회원가입</h2>
+
+      <label for="signupEmail">이메일</label>
+      <input id="signupEmail" type="email"
+            autocomplete="email" required>
+
+      <label for="signupPassword">비밀번호</label>
+      <input id="signupPassword" type="password"
+            autocomplete="new-password"
+            minlength="8" required>
+
+      <label for="signupPasswordConfirm">비밀번호 확인</label>
+      <input id="signupPasswordConfirm" type="password"
+            autocomplete="new-password"
+            minlength="8" required>
+
+      <p id="signupMessage" role="status"
+        aria-live="polite"></p>
+
+      <div class="actions">
+        <button id="signupCancelBtn" type="button"
+                class="secondary">취소</button>
+        <button id="signupSubmitBtn" type="submit">
+          계정 만들기
+        </button>
+      </div>
+
+      <p class="auth-switch">
+        이미 계정이 있으신가요?
+        <button id="backToLoginBtn" type="button"
+                class="auth-link">로그인</button>
+      </p>
     </form>
   </dialog>
 </body>

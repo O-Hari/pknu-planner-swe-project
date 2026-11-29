@@ -89,3 +89,107 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     window.refreshTeamCalendar?.();
   }
 });
+
+// ===============================
+// 회원가입 기능
+// ===============================
+
+const signupDialog = document.getElementById('signupDialog');
+const signupForm = document.getElementById('signupForm');
+const signupMessage = document.getElementById('signupMessage');
+const signupSubmitBtn = document.getElementById('signupSubmitBtn');
+
+// 로그인창에서 회원가입창 열기
+document.getElementById('openSignupBtn')
+  .addEventListener('click', () => {
+    loginDialog.close();
+    signupForm.reset();
+    signupMessage.textContent = '';
+    signupMessage.classList.remove('error');
+    signupDialog.showModal();
+  });
+
+// 회원가입 취소
+document.getElementById('signupCancelBtn')
+  .addEventListener('click', () => {
+    signupDialog.close();
+  });
+
+// 회원가입창에서 로그인창으로 돌아가기
+document.getElementById('backToLoginBtn')
+  .addEventListener('click', () => {
+    signupDialog.close();
+    loginError.textContent = '';
+    loginDialog.showModal();
+  });
+
+// 이메일과 비밀번호로 계정 생성
+signupForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const email =
+    document.getElementById('signupEmail').value.trim();
+
+  const password =
+    document.getElementById('signupPassword').value;
+
+  const passwordConfirm =
+    document.getElementById('signupPasswordConfirm').value;
+
+  signupMessage.textContent = '';
+  signupMessage.classList.remove('error');
+
+  // 비밀번호 일치 확인
+  if (password !== passwordConfirm) {
+    signupMessage.textContent =
+      '비밀번호가 일치하지 않습니다.';
+    signupMessage.classList.add('error');
+    return;
+  }
+
+  signupSubmitBtn.disabled = true;
+  signupSubmitBtn.textContent = '계정 생성 중...';
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin
+      }
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    signupForm.reset();
+
+    if (data.session) {
+      // 이메일 인증이 필요 없는 설정
+      signupMessage.textContent =
+        '회원가입이 완료되었습니다. 로그인되었습니다.';
+
+      signupDialog.close();
+
+    } else {
+      // 이메일 인증이 필요한 설정
+      signupMessage.textContent =
+        '회원가입 요청이 접수되었습니다.\n' +
+        '이메일 인증이 필요한 경우 메일함을 확인해 주세요.\n' +
+        '인증을 마친 후 로그인할 수 있습니다.';
+    }
+
+  } catch (error) {
+    console.error('회원가입 오류:', error.message);
+
+    signupMessage.textContent =
+      '회원가입에 실패했습니다. ' + error.message;
+
+    signupMessage.classList.add('error');
+
+  } finally {
+    signupSubmitBtn.disabled = false;
+    signupSubmitBtn.textContent = '계정 만들기';
+  }
+});
