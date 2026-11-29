@@ -15,7 +15,7 @@
 브라우저 (React, :5173)
    │  /api 요청 → vite 프록시
    ▼
-백엔드 (FastAPI, :8000)   ← TimeTable_Team/data
+백엔드 (FastAPI, :8000)   ← feat/fastapi-planner 브랜치
    │
    ▼
 Supabase (강의 DB + 강의계획서 PDF 저장소)
@@ -28,7 +28,7 @@ PDF는 비공개 저장소에 있어서 서비스 롤 키를 가진 백엔드만
 
 ### 1. 백엔드 켜기
 
-프론트를 실행하기 전에 백엔드(`TimeTable_Team/data`)가 `127.0.0.1:8000`에서 실행 중이어야 합니다. 실행 방법은 백엔드 README를 참고하세요.
+프론트를 실행하기 전에 백엔드(이 저장소의 `feat/fastapi-planner` 브랜치)가 `127.0.0.1:8000`에서 실행 중이어야 합니다. 실행 방법은 그 브랜치의 README를 참고하세요.
 
 백엔드 `.env`에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`가 있어야 합니다.
 서비스 롤 키가 없으면 강의목록은 보이지만 강의계획서 PDF는 열리지 않습니다.
