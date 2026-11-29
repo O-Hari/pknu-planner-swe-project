@@ -632,3 +632,58 @@ textarea {
     padding: 20px;
   }
 }
+
+
+/* =========================
+   캘린더 상단 버튼 세로 정렬
+========================= */
+
+/* 캘린더 제목과 버튼 영역 */
+.calendar-panel .topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+/* 캘린더 제목 */
+.calendar-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 오른쪽 버튼 2개 세로 배치 */
+.calendar-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 로그인 정보와 버튼 */
+.calendar-panel #authArea {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+/* 로그인 / 로그아웃 / 일정 등록 버튼 동일한 크기 */
+.calendar-header-actions button {
+  width: 94px;
+  height: 32px;
+  padding: 0;
+  font-size: 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 로그인 상태 글씨 */
+.calendar-panel #loginStatus {
+  font-size: 12px;
+  white-space: nowrap;
+}

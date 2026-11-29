@@ -36,22 +36,32 @@
 
     <!-- 오른쪽: 기존 캘린더 영역 -->
     <main class="container calendar-panel">
-
       <header class="topbar">
-        <div>
+        <!-- 캘린더 제목 -->
+        <div class="calendar-heading">
           <h1>캘린더</h1>
           <p>날짜를 클릭하면 일정을 추가할 수 있습니다.</p>
         </div>
 
-        <button id="addBtn" type="button">
-          + 일정 등록
-        </button>
+        <!-- 오른쪽 상단 버튼 영역 -->
+        <div class="calendar-header-actions">
 
-        <div id="authArea">
-          <span id="loginStatus">로그인하지 않음</span>
-          <button id="loginBtn" type="button">로그인</button>
-          <button id="logoutBtn" type="button" hidden>
-            로그아웃
+          <!-- 로그인 / 로그아웃 -->
+          <div id="authArea">
+            <span id="loginStatus">로그인하지 않음</span>
+
+            <button id="loginBtn" type="button">
+              로그인
+            </button>
+
+            <button id="logoutBtn" type="button" hidden>
+              로그아웃
+            </button>
+          </div>
+
+          <!-- 일정 등록 -->
+          <button id="addBtn" type="button">
+            + 일정 등록
           </button>
         </div>
       </header>
