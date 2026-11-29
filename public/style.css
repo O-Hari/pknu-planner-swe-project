@@ -566,3 +566,69 @@ textarea {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* =========================
+   좌우 2분할 레이아웃
+========================= */
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+
+  width: 100%;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* 왼쪽 강의 시간표 */
+.timetable-panel {
+  min-width: 0;
+  padding: 24px;
+
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px #0f172a10;
+}
+
+.timetable-panel h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+}
+
+/* 오른쪽 캘린더 */
+.calendar-panel {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* 좁아진 캘린더 영역에서 상단 버튼 줄바꿈 */
+.calendar-panel .topbar {
+  flex-wrap: wrap;
+}
+
+.calendar-panel #authArea {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 태블릿·모바일에서는 위아래로 배치 */
+@media (max-width: 900px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 16px;
+  }
+
+  .timetable-panel {
+    padding: 20px;
+  }
+
+  .calendar-panel {
+    padding: 20px;
+  }
+}

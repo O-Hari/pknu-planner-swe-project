@@ -22,51 +22,69 @@
 </head>
 
 <body>
-  <main class="container">
-    <header class="topbar">
-      <div><h1>캘린더</h1><p>날짜를 클릭하면 일정을 추가할 수 있습니다.</p></div>
-      <button id="addBtn" type="button">+ 일정 등록</button>
+  <!-- 전체 화면을 좌우 2개 영역으로 분할 -->
+  <div class="dashboard-layout">
 
-      <div id="authArea">
-        <span id="loginStatus">로그인하지 않음</span>
-        <button id="loginBtn" type="button">로그인</button>
-        <button id="logoutBtn" type="button" hidden>로그아웃</button>
+    <!-- 왼쪽: 강의 시간표 영역 -->
+    <section class="timetable-panel">
+      <h2>강의 시간표</h2>
+
+      <div id="timetable">
+        <!-- 추후 강의 시간표 구현 -->
       </div>
+    </section>
 
+    <!-- 오른쪽: 기존 캘린더 영역 -->
+    <main class="container calendar-panel">
 
-    </header>
-
-    <!-- 서버 연결 상태 오버레이 -->
-    <div id="serverOverlay" class="server-overlay" hidden>
-      <div id="serverStatus" class="server-status-modal"
-           role="status" aria-live="polite">
-
-        <div class="server-status-header">
-          서버 연결 상태
+      <header class="topbar">
+        <div>
+          <h1>캘린더</h1>
+          <p>날짜를 클릭하면 일정을 추가할 수 있습니다.</p>
         </div>
 
-        <div class="server-status-body">
-          <!-- 로딩 애니메이션 -->
-          <div id="serverSpinner" class="server-spinner"></div>
+        <button id="addBtn" type="button">
+          + 일정 등록
+        </button>
 
-          <div class="server-status-content">
-            <p id="serverStatusTitle"></p>
-            <p id="serverStatusMessage"></p>
-          </div>
-
-          <!-- 연결 실패 시 표시 -->
-          <button id="serverRetryBtn" type="button" hidden>
-            다시 시도
+        <div id="authArea">
+          <span id="loginStatus">로그인하지 않음</span>
+          <button id="loginBtn" type="button">로그인</button>
+          <button id="logoutBtn" type="button" hidden>
+            로그아웃
           </button>
         </div>
+      </header>
 
+      <!-- 기존 서버 연결 상태 오버레이 -->
+      <div id="serverOverlay" class="server-overlay" hidden>
+        <div id="serverStatus" class="server-status-modal"
+             role="status" aria-live="polite">
+
+          <div class="server-status-header">
+            서버 연결 상태
+          </div>
+
+          <div class="server-status-body">
+            <div id="serverSpinner" class="server-spinner"></div>
+
+            <div class="server-status-content">
+              <p id="serverStatusTitle"></p>
+              <p id="serverStatusMessage"></p>
+            </div>
+
+            <button id="serverRetryBtn" type="button" hidden>
+              다시 시도
+            </button>
+          </div>
+
+        </div>
       </div>
-    </div>
 
-    <!-- 캘린더 -->
-    <div id="calendar"></div>
-
-  </main>
+      <!-- 기존 FullCalendar -->
+      <div id="calendar"></div>
+    </main>
+  </div>
 
     <!-- 날짜를 클릭했을 때 표시되는 일정 목록창 -->
   <dialog id="dateDialog">
@@ -77,8 +95,6 @@
       <button id="createOnDateBtn" type="button">일정 등록</button>
     </div>
   </dialog>
-
-  <!-- 일정을 클릭했을 때 표시되는 일정 상세창 -->
 
 <!-- 일정을 클릭했을 때 표시되는 상세창 -->
 <dialog id="detailDialog">
