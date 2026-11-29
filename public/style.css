@@ -153,6 +153,108 @@ textarea {
   display: none !important;
 }
 
+/* 서버 연결 상태 전체 오버레이 */
+.server-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55); /* 뒤 배경 검게 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.server-overlay[hidden] {
+  display: none !important;
+}
+
+/* 흰색 안내 박스 */
+.server-status-modal {
+  width: 100%;
+  max-width: 500px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+/* 상단 제목 */
+.server-status-header {
+  padding: 18px 22px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #334155;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* 본문 */
+.server-status-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px;
+}
+
+.server-status-content {
+  flex: 1;
+  min-width: 0;
+}
+
+#serverStatusTitle {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+#serverStatusMessage {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* 로딩 스피너 */
+.server-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: server-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.server-spinner[hidden] {
+  display: none !important;
+}
+
+@keyframes server-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 다시 시도 버튼 */
+#serverRetryBtn {
+  padding: 9px 14px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#serverRetryBtn:hover {
+  background: #f9fafb;
+}
+
+#serverRetryBtn[hidden] {
+  display: none !important;
+}
 
 /* =========================
    5. 일정 등록 및 수정창

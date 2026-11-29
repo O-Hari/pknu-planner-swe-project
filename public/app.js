@@ -23,6 +23,44 @@ let editingId = null;
 let selectedDate = null;
 let selectedEvent = null;
 
+
+const serverOverlay = document.getElementById('serverOverlay');
+const serverSpinner = document.getElementById('serverSpinner');
+const serverStatusTitle = document.getElementById('serverStatusTitle');
+const serverStatusMessage = document.getElementById('serverStatusMessage');
+const serverRetryBtn = document.getElementById('serverRetryBtn');
+
+// 서버 연결 상태에 따라 로딩창 표시
+function setServerStatus(state) {
+  if (state === 'idle') {
+    serverOverlay.hidden = true;
+    return;
+  }
+
+  serverOverlay.hidden = false;
+
+  if (state === 'loading') {
+    serverSpinner.hidden = false;
+    serverRetryBtn.hidden = true;
+
+    serverStatusTitle.textContent =
+      '서버에 연결하고 있습니다...';
+
+    serverStatusMessage.textContent =
+      '잠시 후 강의 일정과 개인 일정이 자동으로 표시됩니다.';
+
+  } else if (state === 'error') {
+    serverSpinner.hidden = true;
+    serverRetryBtn.hidden = false;
+
+    serverStatusTitle.textContent =
+      '서버에 연결하지 못했습니다.';
+
+    serverStatusMessage.textContent =
+      '잠시 후 다시 시도해 주세요.';
+  }
+}
+
 // 브라우저에서 FastAPI 상태 확인 요청을 보내 자동 기동 유도
 const FASTAPI_HEALTH_URL =
   'https://pknu-planner-swe-project-api.onrender.com/health';
@@ -419,11 +457,15 @@ async function loadAllCalendarEvents(fetchInfo) {
 
   // 로그인하지 않은 경우 캘린더 데이터 표시 안 함
   if (!data.session) {
+    setServerStatus('idle');
     return [];
   }
 
+  // 서버 연결 중 로딩창 표시
+  setServerStatus('loading');
+
   // FastAPI 서버 준비 확인
-  await wakeUpFastAPI(); 
+  await wakeUpFastAPI();
 
   // 대표 시간표 조회
   let timetable = null;
@@ -486,7 +528,7 @@ function openCreate(dateStr = localDateString()) {  // 일정 등록창을 열�
   titleInput.focus();
 }
 function openEdit(event) {
-  editingId = event.extendedProps.originalId; // SQLite ID를 사용
+  editingId = event.extendedProps.originalId; // Supabase 개인 일정 ID
   formError.textContent = '';
   document.getElementById('dialogTitle').textContent = '일정 수정';
   titleInput.value = event.title;
@@ -587,12 +629,19 @@ const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), 
   firstDay: 0,  // 일요일부터 한 주 시작
   height: 'auto',
   headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' },
-  events: async function(fetchInfo, successCallback, failureCallback) { // 개인 일정뿐 아니라 FastAPI의 강의 일정도 함께 가져오려고 시도하게 됨
+  events: async function(fetchInfo, successCallback, failureCallback) {
     try {
       const events = await loadAllCalendarEvents(fetchInfo);
+
+      // 서버 연결 및 일정 조회 성공
+      setServerStatus('idle');
       successCallback(events);
+
     } catch (error) {
       console.error('일정 조회 오류:', error);
+
+      // 서버 연결 또는 일정 조회 실패
+      setServerStatus('error');
       failureCallback(error);
     }
   },
@@ -664,6 +713,12 @@ const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), 
   }
 });
 calendar.render();  // 실제 화면에 그리기
+
+// 서버 연결 실패 시 다시 시도
+serverRetryBtn.addEventListener('click', () => {
+  setServerStatus('loading');
+  calendar.refetchEvents();
+});
 
 // 로그인이나 로그아웃할 때 새로고침 버튼을 누르지 않아도 캘린더의 강의 데이터를 다시 불러옴
 window.refreshTeamCalendar = () => {

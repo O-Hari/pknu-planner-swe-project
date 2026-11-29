@@ -33,8 +33,39 @@
         <button id="logoutBtn" type="button" hidden>로그아웃</button>
       </div>
 
+
     </header>
+
+    <!-- 서버 연결 상태 오버레이 -->
+    <div id="serverOverlay" class="server-overlay" hidden>
+      <div id="serverStatus" class="server-status-modal"
+           role="status" aria-live="polite">
+
+        <div class="server-status-header">
+          서버 연결 상태
+        </div>
+
+        <div class="server-status-body">
+          <!-- 로딩 애니메이션 -->
+          <div id="serverSpinner" class="server-spinner"></div>
+
+          <div class="server-status-content">
+            <p id="serverStatusTitle"></p>
+            <p id="serverStatusMessage"></p>
+          </div>
+
+          <!-- 연결 실패 시 표시 -->
+          <button id="serverRetryBtn" type="button" hidden>
+            다시 시도
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 캘린더 -->
     <div id="calendar"></div>
+
   </main>
 
     <!-- 날짜를 클릭했을 때 표시되는 일정 목록창 -->
@@ -108,40 +139,38 @@
       </div>
     </form>
   </dialog>
+
+  <!-- 로그인 다이얼로그 -->
+  <dialog id="loginDialog">
+    <form id="loginForm">
+      <h2>로그인</h2>
+
+      <label for="loginEmail">이메일</label>
+      <input
+        id="loginEmail"
+        type="email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="loginPassword">비밀번호</label>
+      <input
+        id="loginPassword"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+
+      <p id="loginError" role="alert"></p>
+
+      <div class="actions">
+        <button id="loginCancelBtn" type="button" class="secondary">
+          취소
+        </button>
+        <button type="submit">로그인</button>
+      </div>
+    </form>
+  </dialog>
 </body>
-
-
-<!-- 로그인 다이얼로그 -->
-<dialog id="loginDialog">
-  <form id="loginForm">
-    <h2>로그인</h2>
-
-    <label for="loginEmail">이메일</label>
-    <input
-      id="loginEmail"
-      type="email"
-      autocomplete="username"
-      required
-    >
-
-    <label for="loginPassword">비밀번호</label>
-    <input
-      id="loginPassword"
-      type="password"
-      autocomplete="current-password"
-      required
-    >
-
-    <p id="loginError" role="alert"></p>
-
-    <div class="actions">
-      <button id="loginCancelBtn" type="button" class="secondary">
-        취소
-      </button>
-      <button type="submit">로그인</button>
-    </div>
-  </form>
-</dialog>
-
 
 </html>
