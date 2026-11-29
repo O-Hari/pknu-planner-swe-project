@@ -47,7 +47,7 @@ function setServerStatus(state) {
       '서버에 연결하고 있습니다...';
 
     serverStatusMessage.textContent =
-      '잠시 후 강의 일정과 개인 일정이 자동으로 표시됩니다.';
+      '서비스 이용을 위한 준비 중입니다. 잠시만 기다려 주세요.';
 
   } else if (state === 'error') {
     serverSpinner.hidden = true;
