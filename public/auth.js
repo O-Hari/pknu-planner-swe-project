@@ -2,24 +2,10 @@
 const SUPABASE_URL = 'https://auuifzalacavrjtzqkpy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h42szKPdtFu5amk-EE9BNQ_F9hW6gXD';
 
-
-/* 기존 브라우저에 저장된 로그인 정보 제거 */
-const authStorageKey =
-  `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`;
-
-localStorage.removeItem(authStorageKey);
-
-/* Supabase 클라이언트 생성 */
+// Supabase 클라이언트 생성
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
-  }
+  SUPABASE_KEY
 );
 
 // app.js에서도 사용할 수 있게 설정
