@@ -305,6 +305,7 @@ button { font-family: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   background: rgba(20, 24, 32, 0.45);
+  z-index: 2000;
 }
 .dialog {
   width: 100%;
@@ -393,3 +394,93 @@ button { font-family: inherit; cursor: pointer; }
 .time-range { display: flex; align-items: center; gap: 6px; }
 .time-range .input { flex: 1; min-width: 0; }
 .card-search select.input { padding-right: 8px; cursor: pointer; }
+
+/* ===========================
+   UniPlan 전체 레이아웃
+=========================== */
+
+.uniplan-layout {
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+}
+
+.uniplan-sidebar {
+  position: sticky;
+  top: 0;
+  width: 220px;
+  min-width: 220px;
+  height: 100vh;
+  background: #152d58;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 16px;
+}
+
+.uniplan-logo {
+  padding: 8px 14px 36px;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.uniplan-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.uniplan-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.uniplan-menu-item:hover {
+  background: #284775;
+  color: #ffffff;
+}
+
+.uniplan-menu-item.active {
+  background: #365b96;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.uniplan-menu-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.uniplan-sidebar-footer {
+  margin-top: auto;
+  padding: 14px;
+  color: #9fb1d0;
+  font-size: 12px;
+}
+
+.uniplan-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.uniplan-content .main {
+  min-width: 0;
+}
+
+.uniplan-content .calendar-page {
+  flex: 1;
+}
