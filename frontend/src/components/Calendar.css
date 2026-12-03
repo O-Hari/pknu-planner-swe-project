@@ -1,0 +1,339 @@
+
+.calendar-page {
+  padding: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.calendar-page-header {
+  margin-bottom: 24px;
+}
+
+.calendar-page-header h1 {
+  font-size: 26px;
+  margin: 0 0 8px;
+}
+
+.calendar-login {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+/* 캘린더 70%, 일정 목록 30% */
+.calendar-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.calendar-main-panel,
+.calendar-side-panel {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.calendar-side-panel {
+  min-height: 400px;
+}
+
+@media (min-width: 901px) {
+  .calendar-page { display: flex; flex-direction: column; }
+
+  .calendar-dashboard {
+    flex: 1;
+    min-height: 500px;
+    grid-template-columns: minmax(0, 7fr) minmax(240px, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--panel-gap);
+    align-items: stretch;
+  }
+
+  .calendar-main-panel,
+  .calendar-side-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: var(--panel-radius);
+  }
+
+  .calendar-main-panel > .fc { flex: 1; min-height: 0; }
+  .calendar-main-panel .fc .fc-toolbar { flex-wrap: wrap; gap: 8px; }
+  .calendar-side-event-list { min-height: 0; overflow-y: auto; }
+}
+
+.calendar-side-header {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.calendar-side-header h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.calendar-side-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.calendar-today-label {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #dbeafe;
+  color: #2563eb;
+  font-size: 12px;
+}
+
+.calendar-side-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calendar-side-event {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #2563eb;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: #1e293b;
+}
+
+.calendar-side-event:hover {
+  background: #eff6ff;
+}
+
+.calendar-event-time {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.calendar-side-event strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calendar-event-type {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.calendar-empty-message {
+  text-align: center;
+  padding: 48px 10px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* 선택한 날짜 강조 */
+.calendar-page .fc .calendar-selected-day {
+  background-color: #eff6ff;
+}
+
+.calendar-page .fc .calendar-selected-day .fc-daygrid-day-number {
+  color: #2563eb;
+  font-weight: bold;
+}
+
+.calendar-page .fc .fc-day-sun .fc-daygrid-day-number,
+.calendar-page .fc .fc-day-sun .calendar-week-date {
+  color: #b91c1c;
+}
+
+/* 일정 상세 보기 팝업 */
+.calendar-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.calendar-detail-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+}
+
+.calendar-detail-modal h2 {
+  margin: 0 0 24px;
+  font-size: 22px;
+}
+
+.calendar-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calendar-detail-content p {
+  margin: 0;
+  font-size: 14px;
+  display: flex;
+  gap: 16px;
+}
+
+.calendar-detail-content strong {
+  min-width: 80px;
+}
+
+.calendar-detail-description {
+  white-space: pre-wrap;
+}
+
+.calendar-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 28px;
+}
+
+.calendar-detail-actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+/* 작은 화면에서는 위아래로 배치 */
+@media (max-width: 900px) {
+  .calendar-dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-page {
+    padding: 12px;
+  }
+}
+
+.calendar-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.calendar-add-button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #102b68;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-add-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.calendar-event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calendar-event-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.calendar-event-form input,
+.calendar-event-form textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.calendar-event-form input[type="color"] {
+  height: 42px;
+  padding: 4px;
+}
+
+.calendar-event-form .calendar-all-day {
+  flex-direction: row;
+  align-items: center;
+}
+
+.calendar-all-day input[type="checkbox"] {
+  width: auto;
+}
+
+.calendar-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.calendar-form-row label {
+  min-width: 0;
+}
+
+.calendar-form-error {
+  color: #dc2626;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .calendar-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 개인 일정 삭제 버튼 */
+.calendar-detail-actions .calendar-delete-button {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* 개인 일정 수정 버튼 */
+.calendar-detail-actions .calendar-edit-button {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* 상세 보기 닫기 버튼 */
+.calendar-detail-actions .calendar-close-button {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+/* 버튼 비활성화 */
+.calendar-detail-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
