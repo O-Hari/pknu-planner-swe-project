@@ -162,26 +162,49 @@ export default function App() {
   };
 
   
+
   return (
-    <div className="app">
+    <div className="app uniplan-layout">
 
-      {/* 임시 네비게이션 버튼 */}
-      <nav style={{ display: 'flex', gap: '10px', padding: '12px' }}>
-        <button
-          type="button"
-          onClick={() => setActivePage('timetable')}
-        >
-          시간표
-        </button>
+      {/* 왼쪽 사이드바 */}
+      <aside className="uniplan-sidebar">
+        <div className="uniplan-logo">
+          UniPlan
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setActivePage('calendar')}
-        >
-          캘린더
-        </button>
-      </nav>
+        <nav className="uniplan-menu">
+          <button
+            type="button"
+            className={
+              'uniplan-menu-item' +
+              (activePage === 'timetable' ? ' active' : '')
+            }
+            onClick={() => setActivePage('timetable')}
+          >
+            <span className="uniplan-menu-icon">▦</span>
+            시간표
+          </button>
 
+          <button
+            type="button"
+            className={
+              'uniplan-menu-item' +
+              (activePage === 'calendar' ? ' active' : '')
+            }
+            onClick={() => setActivePage('calendar')}
+          >
+            <span className="uniplan-menu-icon">▣</span>
+            캘린더
+          </button>
+        </nav>
+
+        <div className="uniplan-sidebar-footer">
+          학업 일정을 한 곳에서
+        </div>
+      </aside>
+
+      {/* 오른쪽 전체 콘텐츠 */}
+      <div className="uniplan-content">
       <header className="topbar">
         <div className="brand">PKNU</div>
         <div className="topbar-right">
@@ -281,7 +304,12 @@ export default function App() {
       {wizardOpen && (
         <TimetableWizard courses={courses} onApply={applyWizard} onClose={() => setWizardOpen(false)} />
       )}
-      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
+    
+      {loginOpen && (
+        <LoginModal onClose={() => setLoginOpen(false)} />
+      )}
+
     </div>
-  );
+  </div> 
+);
 }
