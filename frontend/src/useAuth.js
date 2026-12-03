@@ -23,6 +23,21 @@ export async function signIn(email, password) {
   if (error) throw new Error(loginMessage(error));
 }
 
+export async function signUp(email, password) {
+  if (!supabase) {
+    throw new Error('Supabase 설정이 없어 회원가입할 수 없습니다.');
+  }
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+  });
+
+  if (error) throw new Error(error.message);
+
+  return data;
+}
+
 export async function signOut() {
   await supabase?.auth.signOut();
 }
