@@ -1,11 +1,49 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import './Calendar.css';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
+import koreanLocale from '@fullcalendar/core/locales/ko';
 
 import { apiFetch } from '../api/client';
+
+// 화면 표시 형식만 바꾼다 (월간: 날짜 숫자만, 주간: "날짜 요일")
+const CALENDAR_VIEWS = {
+  dayGridMonth: {
+    dayCellContent: ({ date }) => String(date.getDate()),
+  },
+  timeGridWeek: {
+    dayHeaderFormat: { weekday: 'short' },
+    // 왼쪽 시간 축을 24시간제(00:00 ~ 23:00)로 표시
+    slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+    dayHeaderContent: ({ date, text }) => (
+      <>
+        <span className="calendar-week-date">{date.getDate()}</span> {text}
+      </>
+    ),
+  },
+};
+
+// 시간표에서 오는 강의 일정 색: 연한 파스텔 블루 배경 + 진한 남색 글씨
+const LECTURE_COLOR = '#dfe7fd';        // 일정 블록 배경
+const LECTURE_BORDER_COLOR = '#9db4f5'; // 테두리 · 옆 목록 왼쪽 줄 · 월간 점
+const LECTURE_TEXT_COLOR = '#1e3a8a';   // 글씨
+
+// 캘린더 안 일정 시각도 24시간제로 표시 (예: 09:00, 15:30)
+const EVENT_TIME_FORMAT = { hour: '2-digit', minute: '2-digit', hour12: false };
+
+const DESKTOP_MEDIA_QUERY = '(min-width: 901px)';
+
+function subscribeDesktopLayout(onChange) {
+  const media = window.matchMedia(DESKTOP_MEDIA_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function isDesktopLayout() {
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+}
 
 // 날짜에 일수 더하기
 function addDays(dateString, days) {
@@ -227,8 +265,9 @@ function convertLectureEvents(data) {
         start: `${group.date}T${block.start}:00`,
         end: `${group.date}T${block.end}:00`,
         allDay: false,
-        backgroundColor: '#10b981',
-        borderColor: '#10b981',
+        backgroundColor: LECTURE_COLOR,
+        borderColor: LECTURE_BORDER_COLOR,
+        textColor: LECTURE_TEXT_COLOR,
 
         extendedProps: {
           type: 'lecture',
@@ -240,7 +279,7 @@ function convertLectureEvents(data) {
           location: group.location,
           description:
             `담당 교수: ${group.section.instructor_name || '미정'}`,
-          eventColor: '#10b981'
+          eventColor: LECTURE_BORDER_COLOR
         }
       });
     }
@@ -374,6 +413,7 @@ export default function Calendar({ user }) {
     // FullCalendar 컴포넌트에 접근하기 위한 참조
     const calendarRef = useRef(null);
     const [calendarView, setCalendarView] = useState('dayGridMonth');
+    const desktopLayout = useSyncExternalStore(subscribeDesktopLayout, isDesktopLayout);
 
   // 처음 접속하면 오늘 날짜를 선택
   const [selectedDate, setSelectedDate] = useState(
@@ -692,25 +732,31 @@ export default function Calendar({ user }) {
 
   return (
     <main className="calendar-page">
+        {/* 로그인 전: 제목 아래 줄에 로그인 안내 / 로그인 후: 제목이 그 줄로 내려와 일정 등록 버튼과 한 줄 */}
+        {!user && (
         <div className="calendar-page-header">
             <div>
                 <h1>캘린더</h1>
-                <p>날짜를 선택하여 일정을 확인할 수 있습니다.</p>
             </div>
-
-            <button
-                type="button"
-                className="calendar-add-button"
-                onClick={openCreate}
-                disabled={!user}
-            >
-                + 일정 등록
-            </button>
         </div>
+        )}
 
-      {!user && (
-        <p>일정을 확인하려면 로그인해 주세요.</p>
-      )}
+      {/* 로그인 안내(또는 제목)와 일정 등록 버튼: 캘린더 바로 위 한 줄 */}
+      <div className="calendar-action-row">
+        {!user && (
+          <p className="calendar-login">일정을 확인하려면 로그인해 주세요.</p>
+        )}
+        {user && <h1 className="calendar-row-title">캘린더</h1>}
+
+        <button
+            type="button"
+            className="calendar-add-button"
+            onClick={openCreate}
+            disabled={!user}
+        >
+            + 일정 등록
+        </button>
+      </div>
 
       {/* 캘린더와 일정 목록을 좌우로 배치 */}
       <div className="calendar-dashboard">
@@ -725,7 +771,9 @@ export default function Calendar({ user }) {
               interactionPlugin
             ]}
             initialView="dayGridMonth"
-            locale="ko"
+            locale={koreanLocale}
+            views={CALENDAR_VIEWS}
+            eventTimeFormat={EVENT_TIME_FORMAT}
             firstDay={0}
             headerToolbar={{
               left: 'prev,next today',
@@ -741,7 +789,8 @@ export default function Calendar({ user }) {
                 ? ['calendar-selected-day']
                 : []
             }
-            height={calendarView === 'timeGridWeek' ? 650 : 'auto'}
+            height={desktopLayout ? '100%' : calendarView === 'timeGridWeek' ? 650 : 'auto'}
+            expandRows={desktopLayout}
             datesSet={(info) => {setCalendarView(info.view.type);}}
           />
         </section>

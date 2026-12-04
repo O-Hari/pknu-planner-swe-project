@@ -6,18 +6,42 @@
 }
 
 .calendar-page-header {
-  margin-bottom: 24px;
+  margin-bottom: 4px; /* 제목 아래 여백을 줄여 안내 문구부터 위로 올림 */
 }
 
 .calendar-page-header h1 {
   font-size: 26px;
-  margin: 0 0 8px;
+  margin: 0;
 }
 
-.calendar-page-header p {
+/* 로그인 안내(왼쪽) + 일정 등록 버튼(오른쪽), 아래 캘린더와 16px 간격 */
+.calendar-action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.calendar-action-row .calendar-add-button {
+  margin-left: auto;
+}
+
+.calendar-action-row .calendar-login {
   margin: 0;
-  color: #64748b;
-  font-size: 14px;
+}
+
+/* 로그인 후 제목이 일정 등록 버튼 줄로 내려온 경우 */
+.calendar-action-row .calendar-row-title {
+  margin: 0;
+  font-size: 26px;
+}
+
+.calendar-login {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
 }
 
 /* 캘린더 70%, 일정 목록 30% */
@@ -39,6 +63,31 @@
 
 .calendar-side-panel {
   min-height: 400px;
+}
+
+@media (min-width: 901px) {
+  .calendar-page { display: flex; flex-direction: column; }
+
+  .calendar-dashboard {
+    flex: 1;
+    min-height: 500px;
+    grid-template-columns: minmax(0, 7fr) minmax(240px, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--panel-gap);
+    align-items: stretch;
+  }
+
+  .calendar-main-panel,
+  .calendar-side-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: var(--panel-radius);
+  }
+
+  .calendar-main-panel > .fc { flex: 1; min-height: 0; }
+  .calendar-main-panel .fc .fc-toolbar { flex-wrap: wrap; gap: 8px; }
+  .calendar-side-event-list { min-height: 0; overflow-y: auto; }
 }
 
 .calendar-side-header {
@@ -124,6 +173,18 @@
 .calendar-page .fc .calendar-selected-day .fc-daygrid-day-number {
   color: #2563eb;
   font-weight: bold;
+}
+
+.calendar-page .fc .fc-day-sun .fc-daygrid-day-number,
+.calendar-page .fc .fc-day-sun .calendar-week-date {
+  color: #b91c1c;
+}
+
+/* 주간 시간 축: 숫자 폭을 같게 해 세로로 줄을 맞추고 좌우 여백을 준다 */
+.calendar-page .fc .fc-timegrid-slot-label-cushion,
+.calendar-page .fc .fc-timegrid-axis-cushion {
+  padding: 2px 12px 0 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* 일정 상세 보기 팝업 */

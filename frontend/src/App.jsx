@@ -12,6 +12,7 @@ import SyllabusModal from './components/SyllabusModal';
 import TimetableWizard from './components/TimetableWizard';
 import LoginModal from './components/LoginModal';
 import Calendar from './components/Calendar';
+import SyllabusCatalog from './components/SyllabusCatalog';
 
 export default function App() {
   const [activePage, setActivePage] = useState('timetable');
@@ -20,6 +21,7 @@ export default function App() {
   const [syllabus, setSyllabus] = useState(null); // 강의계획서를 보고 있는 강의
   const [wizardOpen, setWizardOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const user = useAuth(); // undefined: 확인 중 / null: 로그아웃 / 객체: 로그인
 
   // 지난번에 저장해 둔 목록이 있으면 일단 그걸로 바로 시작한다
@@ -168,48 +170,52 @@ export default function App() {
 
       {/* 왼쪽 사이드바 */}
       <aside className="uniplan-sidebar">
-        <div className="uniplan-logo">
-          UniPlan
+        <div className="uniplan-logo" role="img" aria-label="PKNU">
+          {/* 로고 이미지에서 엠블럼 부분만 보여주고, 아래 글자는 PKNU로 */}
+          <span className="uniplan-logo-mark">
+            <img src="/uniplan/logo.svg" alt="" width="134" height="105" />
+          </span>
+          <span className="uniplan-logo-text">PKNU</span>
         </div>
 
-        <nav className="uniplan-menu">
-          <button
-            type="button"
-            className={
-              'uniplan-menu-item' +
-              (activePage === 'timetable' ? ' active' : '')
-            }
-            onClick={() => setActivePage('timetable')}
-          >
-            <span className="uniplan-menu-icon">▦</span>
-            시간표
-          </button>
-
-          <button
-            type="button"
-            className={
-              'uniplan-menu-item' +
-              (activePage === 'calendar' ? ' active' : '')
-            }
-            onClick={() => setActivePage('calendar')}
-          >
-            <span className="uniplan-menu-icon">▣</span>
-            캘린더
-          </button>
+        <nav className="uniplan-menu" aria-label="주 메뉴">
+          {[
+            { id: 'timetable', label: '시간표', icon: 'calendar' },
+            { id: 'calendar', label: '캘린더', icon: 'calendar' },
+            { id: 'syllabus', label: '강의계획서', icon: 'syllabus' },
+          ].map(({ id, label, icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={'uniplan-menu-item' + (activePage === id ? ' active' : '')}
+              aria-current={activePage === id ? 'page' : undefined}
+              onClick={() => setActivePage(id)}
+            >
+              <img className="uniplan-menu-icon" src={`/uniplan/${icon}.svg`} alt="" />
+              {label}
+            </button>
+          ))}
         </nav>
-
-        <div className="uniplan-sidebar-footer">
-          학업 일정을 한 곳에서
-        </div>
+        <img className="uniplan-mascot" src="/uniplan/mascot.svg" alt="" width="145" height="197" />
       </aside>
 
       {/* 오른쪽 전체 콘텐츠 */}
       <div className="uniplan-content">
       <header className="topbar">
-        <div className="brand">PKNU</div>
-        <div className="topbar-right">
+        <div className="account-area" onKeyDown={(event) => {
+          if (event.key === 'Escape') setAccountOpen(false);
+        }}>
+          <button type="button" className="account-button" aria-label="계정"
+            aria-expanded={accountOpen} aria-controls="account-panel"
+            onClick={() => setAccountOpen(!accountOpen)}>
+            <img src="/uniplan/account.svg" alt="" width="30" height="34" />
+          </button>
+          <div className="account-panel" id="account-panel" hidden={!accountOpen}>
           {supabase && user === null && (
-            <button className="btn btn-outline btn-sm" onClick={() => setLoginOpen(true)}>
+            <button className="btn btn-outline btn-sm" onClick={() => {
+              setAccountOpen(false);
+              setLoginOpen(true);
+            }}>
               로그인
             </button>
           )}
@@ -223,7 +229,8 @@ export default function App() {
               <button className="btn btn-ghost btn-sm" onClick={handleSignOut}>로그아웃</button>
             </>
           )}
-          <div className="semester">{term?.display_name ?? ''}</div>
+          {term && <span className="sub">{term.display_name}</span>}
+          </div>
         </div>
       </header>
       {user && saveState.status === 'error' && (
@@ -235,14 +242,18 @@ export default function App() {
           {/* 왼쪽 60% : 시간표 */}
           <section className="card card-timetable">
             <div className="card-head">
-              <div>
-                <h1 className="card-title">시간표</h1>
-                <div className="sub">
-                  {registered.length}과목 · {totalCredit}학점
+              <div className="timetable-heading">
+                <img src="/uniplan/timetable.svg" alt="" width="32" height="33" />
+                <div>
+                  <h1 className="card-title">시간표</h1>
+                  <div className="sub">
+                    {registered.length}과목 · {totalCredit}학점
+                  </div>
                 </div>
               </div>
               <div className="btn-row">
-                <button className="btn btn-outline" onClick={() => setWizardOpen(true)}>
+                <button className="btn btn-outline wizard-button" onClick={() => setWizardOpen(true)}>
+                  <img src="/uniplan/wizard.svg" alt="" width="19" height="25" />
                   시간표 마법사
                 </button>
               </div>
@@ -298,6 +309,10 @@ export default function App() {
           key={user?.id ?? 'guest'}
           user={user}
         />
+      )}
+
+      {activePage === 'syllabus' && (
+        <SyllabusCatalog courses={courses} loadState={loadState} onOpenSyllabus={setSyllabus} />
       )}
 
       {syllabus && <SyllabusModal course={syllabus} onClose={() => setSyllabus(null)} />}

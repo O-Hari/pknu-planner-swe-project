@@ -45,6 +45,7 @@ export default function CourseSearch({ courses, loadState, registered, onAdd, on
   const [fromHour, setFromHour] = useState('');
   const [toHour, setToHour] = useState('');
   const [credits, setCredits] = useState([]); // 고른 학점들
+  const [advancedOpen, setAdvancedOpen] = useState(false); // 상세 필터(주말·구분·수업 시간·학점) 펼침
   // 구분 목록: 불러온 강의에 실제로 있는 값을 많은 순으로
   const typeOptions = useMemo(() => {
     const count = new Map();
@@ -97,10 +98,25 @@ export default function CourseSearch({ courses, loadState, registered, onAdd, on
   const toggleDay = (d) =>
     setDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]));
 
+  // 상세 필터 펼치기/접기 글자 버튼
+  const advancedToggle = (
+    <button
+      type="button"
+      className="search-advanced"
+      aria-expanded={advancedOpen}
+      onClick={() => setAdvancedOpen(!advancedOpen)}
+    >
+      {advancedOpen ? '상세 필터 접기' : '상세 필터'}
+    </button>
+  );
+
   return (
     <section className="card card-side card-search">
       <div className="card-head">
-        <h2 className="card-title">강의 검색</h2>
+        <h2 className="card-title search-heading">
+          <img src="/uniplan/search.svg" alt="" width="30" height="30" />
+          강의 검색
+        </h2>
         {filtered && (
           <button className="btn btn-ghost btn-sm" onClick={resetFilters}>
             초기화
@@ -125,6 +141,8 @@ export default function CourseSearch({ courses, loadState, registered, onAdd, on
           {DAYS.map((d, i) => (
             <button
               key={d}
+              // 접혀 있을 때는 월~금만 (이미 고른 주말은 계속 보여줌)
+              hidden={i > 4 && !advancedOpen && !days.includes(i)}
               className={'chip' + (days.includes(i) ? ' chip-on' : '')}
               aria-pressed={days.includes(i)}
               onClick={() => toggleDay(i)}
@@ -136,22 +154,34 @@ export default function CourseSearch({ courses, loadState, registered, onAdd, on
       </div>
 
       <div className="form-row">
-        <label className="field">
-          <span className="field-label">학과</span>
+        <div className="field">
+          {/* 학과 라벨 오른쪽에 글자형 '상세 필터' 토글 */}
+          <div className="search-filter-label">
+            <label className="field-label" htmlFor="course-dept">학과</label>
+            {!advancedOpen && advancedToggle}
+          </div>
           <input
+            id="course-dept"
             className="input"
             type="text"
             placeholder="학과 또는 전공명"
             value={dept}
             onChange={(e) => setDept(e.target.value)}
           />
-        </label>
+        </div>
+        {advancedOpen && (
         <div className="field">
-          <span className="field-label">구분</span>
+          {/* 펼쳤을 때는 줄 맨 오른쪽(구분 라벨 옆)에 '접기' */}
+          <div className="search-filter-label">
+            <span className="field-label">구분</span>
+            {advancedToggle}
+          </div>
           <MultiPicker title="구분 선택" groups={typeGroups} value={types} onChange={setTypes} />
         </div>
+        )}
       </div>
 
+      {advancedOpen && (
       <div className="form-row">
         <div className="field field-time">
           <span className="field-label" title="고른 시간 안에 수업이 모두 들어가는 강의만 보여요">수업 시간</span>
@@ -185,6 +215,7 @@ export default function CourseSearch({ courses, loadState, registered, onAdd, on
           />
         </div>
       </div>
+      )}
 
       <div className="result-head">
         <strong>
