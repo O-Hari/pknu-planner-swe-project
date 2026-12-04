@@ -2,29 +2,61 @@
 
 팀 프로젝트 기획 PDF를 바탕으로 프로젝트 목적, 주요 기능과 요구사항을 정리합니다. 실행 방법은 [프론트엔드 README](frontend/README.md)를 참고하세요.
 
-## 프로젝트 개요
+현재 저장소에는 **FastAPI 백엔드, Supabase 데이터베이스 스키마, 공개 강의계획서 PDF 크롤러, 교과목 정보 추출 및 Supabase 동기화 스크립트**가 구현되어 있습니다. API 요청과 응답은 FastAPI의 Swagger UI에서 확인할 수 있습니다.
 
-부경대학교 학생이 개설 강의를 검색하고 시간표를 구성하며, 강의계획서와 개인 일정을 주간·월간 캘린더에서 확인할 수 있는 웹 애플리케이션입니다.
+이 문서는 데이터베이스 설정, API 실행, 강의계획서 수집·검증·적재 방법을 안내합니다. 명령은 모두 **프로젝트 루트 디렉터리**에서 실행합니다.
 
-기존 시간표 서비스에서 부경대학교 시간표를 구성하기 어렵고 개인 일정을 함께 관리하기 불편하다는 문제를 해결하는 것을 목표로 합니다.
+## 저장소 구조
 
-## 핵심 기능
+```text
+.
+├── .env.example                     # Supabase 환경 변수 예시
+├── api/                             # FastAPI 및 API 전용 의존성
+├── database/supabase/migrations/
+│   ├── 001_core_schema.sql          # 강의·시간표·개인 일정 스키마 및 RLS
+│   ├── 002_syllabus_files.sql       # PDF 저장 버킷 및 수집 메타데이터 테이블
+│   └── 003_planner_api.sql          # 강의 카탈로그 연동 및 시간표 충돌 검사
+├── scripts/
+│   ├── requirements.txt            # Python 의존성
+│   ├── syllabus/                   # 공개 목록 조회·PDF 수집·정보 추출
+│   └── sync_crawled_syllabi.py      # 로컬 수집 결과 → Supabase 적재
+└── crawled_syllabus/                # 실행 시 생성되는 수집 결과 (Git 제외)
+```
 
-- 강의명 또는 교수명으로 강의를 검색하고 요일·교과목 등의 조건으로 필터링합니다.
-- 강의 시간 중복 여부를 확인하고, 선택한 강의를 시간표에 추가·삭제합니다.
-- 강의계획서가 확보된 강의는 시간표에서 강의 정보를 열어 계획서 내용을 확인합니다.
-- 개인 일정을 등록하고 수정·삭제하며, 주간·월간 캘린더에서 강의 일정과 함께 봅니다.
-- 시간표는 학기별로 관리합니다.
+## 1. Python 실행 환경 준비
 
-### 초기 범위와 제약
+- **Python 3.11 이상**: 파일 검증에 `hashlib.file_digest`를 사용합니다.
+- **Supabase 프로젝트**: 데이터베이스·Storage 적재에 필요합니다. 로컬 수집·추출·`--dry-run`에는 Supabase 연결 정보가 필요하지 않습니다.
+- 학교 공개 조회 시스템과 Supabase에 접근할 수 있는 네트워크 환경이 필요합니다.
 
-기획서의 기본 범위는 부경대학교 포털과의 직접 연동 없이 강의 데이터를 수집하거나 수동 입력해 사용하는 것입니다. 외부 유료 API는 사용하지 않고 무료 호스팅·DB를 우선합니다. 실시간 푸시 알림 및 시간표 공유는 초기 범위에서 제외합니다.
+Windows PowerShell 기준:
 
-## 요구사항 및 수락 기준 초안
+```powershell
+python --version
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r scripts/requirements.txt
+```
 
-기획서에 제시된 정성적 요구사항을 개발·검증 가능한 기준으로 구체화합니다. 실제 측정 수치와 지원 브라우저는 팀에서 확정하세요.
+PowerShell 실행 정책으로 가상환경 활성화가 차단되면, 활성화 없이 `.\.venv\Scripts\python.exe -m pip install -r scripts/requirements.txt`를 실행하고 이후 명령의 `python`도 `.\.venv\Scripts\python.exe`로 바꾸면 됩니다.
 
-| 영역 | 기준 초안 | 확인 방법 |
+macOS / Linux에서는 다음과 같이 준비합니다.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r scripts/requirements.txt
+```
+
+주요 의존성은 HTTP 요청용 `requests`와 PDF 검증·표 추출용 `PyMuPDF`입니다. Supabase 동기화와 `.env` 로딩은 Python 표준 라이브러리를 사용합니다. 브라우저 자동화 도구나 별도 크롤러 저장소는 필요하지 않습니다.
+
+## 2. Supabase 데이터베이스 설정
+
+### 2-1. 프로젝트 생성 및 SQL 적용
+
+Supabase 프로젝트를 준비한 뒤, 해당 프로젝트의 **SQL Editor**에서 아래 파일 내용을 **순서대로** 실행합니다. 현재 저장소에는 로컬 Supabase 실행 설정이 없으므로 SQL Editor를 이용하는 절차를 기준으로 합니다.
+
+| 순서 | SQL 파일 | 생성·설정 내용 |
 |---|---|---|
 | 강의 검색 | 강의명·교수명 검색이 정상 동작하고, 확정한 데이터 규모에서 목표 응답시간 이내에 결과를 표시한다. | 개발 데이터셋으로 검색 시나리오 실행 및 응답시간 측정 |
 | 시간표 | 이미 선택된 강의와 시간이 겹치면 추가를 차단하고 충돌 이유를 표시한다. | 같은 시간대 강의 선택 및 경계 시간 테스트 |

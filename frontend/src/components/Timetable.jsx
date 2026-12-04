@@ -78,7 +78,7 @@ export default function Timetable({
         </div>
 
         {/* 요일별 강의 영역 */}
-        <div className="tt-days tt-cols" style={columnStyle}>
+        <div className="tt-days tt-cols" style={{ ...columnStyle, height: timetableHeight }}>
           {days.map((day, dayIndex) => (
             <div className="tt-col" key={day}>
 

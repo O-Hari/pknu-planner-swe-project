@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { DAYS } from '../data/courses';
 import { formatSlot } from '../utils/time';
 import { generateTimetables } from '../utils/wizard';
@@ -10,16 +10,23 @@ export default function TimetableWizard({ courses, onApply, onClose, applying, a
   const [checked, setChecked] = useState([]); // 체크한 강의 id
   const [groups, setGroups] = useState([]);   // [[강의, ...], ...]
   const [freeDays, setFreeDays] = useState([]);
-  const [minCredit, setMinCredit] = useState(0);
-  const [maxCredit, setMaxCredit] = useState(21);
+  // 입력칸 글자 그대로 저장 (지우고 새로 입력할 수 있게). 숫자로는 시간표 만들 때 바꾼다.
+  const [minCredit, setMinCredit] = useState('0');
+  const [maxCredit, setMaxCredit] = useState('21');
   const [results, setResults] = useState([]);
   const [index, setIndex] = useState(0);
   const [editingIndex, setEditingIndex] = useState(null); // 수정 중인 그룹 번호 (없으면 null)
+  // 수정 중인 그룹의 강의 id: 체크를 풀어도 목록 맨 위에 그대로 남겨 다시 고르기 쉽게 한다
+  const [pinnedIds, setPinnedIds] = useState([]);
+  const pickListRef = useRef(null);
 
   const q = query.trim();
-  const list = courses
+  const pinned = courses.filter((c) => pinnedIds.includes(c.id));
+  const others = courses
+    .filter((c) => !pinnedIds.includes(c.id))
     .filter((c) => checked.includes(c.id) || c.title.includes(q) || c.professor.includes(q))
     .slice(0, q ? 200 : 50); // 3천 개 넘는 강의를 한 번에 그리지 않도록 제한
+  const list = [...pinned, ...others];
 
   const toggleFreeDay = (d) =>
     setFreeDays((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]));
@@ -34,18 +41,23 @@ const addGroup = () => {
   );
   setChecked([]);
   setEditingIndex(null);
+  setPinnedIds([]);
 };
 
 // 수정 시작: 그룹의 강의를 체크 목록에 다시 체크해 둔다
 const editGroup = (i) => {
-  setChecked(groups[i].map((c) => c.id));
+  const ids = groups[i].map((c) => c.id);
+  setChecked(ids);
+  setPinnedIds(ids); // 그룹 강의를 목록 맨 위로
   setQuery(''); // 검색어 때문에 체크된 강의가 안 보이는 일 방지
   setEditingIndex(i);
+  if (pickListRef.current) pickListRef.current.scrollTop = 0;
 };
 
 const cancelEdit = () => {
   setChecked([]);
   setEditingIndex(null);
+  setPinnedIds([]);
 };
 
 const removeGroup = (i) => {
@@ -54,7 +66,11 @@ const removeGroup = (i) => {
 };
 
   const generate = () => {
-    setResults(generateTimetables(groups, { freeDays, minCredit, maxCredit }));
+    setResults(generateTimetables(groups, {
+      freeDays,
+      minCredit: minCredit === '' ? 0 : Number(minCredit),   // 비우면 최소 제한 없음
+      maxCredit: maxCredit === '' ? 99 : Number(maxCredit),  // 비우면 최대 제한 없음
+    }));
     setIndex(0);
     setStep(3);
   };
@@ -90,9 +106,9 @@ const removeGroup = (i) => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <ul className="pick-list">
+            <ul className="pick-list" ref={pickListRef}>
               {list.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} className={pinnedIds.includes(c.id) ? 'pick-pinned' : undefined}>
                   <label className="pick-item">
                     <input type="checkbox" checked={checked.includes(c.id)} onChange={() => toggleChecked(c.id)} />
                     <span className="pick-title">{c.title}</span>
@@ -157,12 +173,12 @@ const removeGroup = (i) => {
               <label className="field">
                 <span className="field-label">최소 학점</span>
                 <input className="input" type="number" min="0" value={minCredit}
-                  onChange={(e) => setMinCredit(Number(e.target.value))} />
+                  onChange={(e) => setMinCredit(e.target.value)} />
               </label>
               <label className="field">
                 <span className="field-label">최대 학점</span>
                 <input className="input" type="number" min="0" value={maxCredit}
-                  onChange={(e) => setMaxCredit(Number(e.target.value))} />
+                  onChange={(e) => setMaxCredit(e.target.value)} />
               </label>
             </div>
             <div className="dialog-actions">
