@@ -111,7 +111,7 @@ export default function SyllabusModal({ course, onClose }) {
           {texts.map((s) => (
             <div key={s.id} style={{ display: 'contents' }}>
               <dt>내용</dt>
-              <dd style={{ whiteSpace: 'pre-wrap', maxHeight: 300, overflow: 'auto' }}>{s.content_text}</dd>
+              <dd style={{ whiteSpace: 'pre-wrap', maxHeight: '18.75rem', overflow: 'auto' }}>{s.content_text}</dd>
             </div>
           ))}
         </dl>
