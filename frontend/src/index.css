@@ -93,7 +93,20 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- 시간표 ---------- */
 
+@property --tt-grid-start {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --tt-grid-hours {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 .tt {
+  --tt-gutter-width: 44px;
   display: flex;
   flex-direction: column;
 }
@@ -103,8 +116,8 @@ button { font-family: inherit; cursor: pointer; }
   flex: none;
 }
 
-.tt-gutter {
-  width: 44px;
+.tt-gutter, .tt-hours {
+  width: var(--tt-gutter-width);
   flex: none;
 }
 
@@ -126,19 +139,29 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 .tt-body {
+  position: relative;
   display: flex;
   flex: 1;
-  min-height: calc(var(--tt-hour-count) * var(--tt-min-hour-height, 42px));
+  min-height: var(--tt-body-min-height, calc(var(--tt-hour-count) * 42px));
+  overflow: hidden;
 }
 
-.tt-hours {
-  width: 44px;
-  flex: none;
-  display: grid;
-  grid-template-rows: repeat(var(--tt-hour-count), minmax(0, 1fr));
+.tt-hour-row, .tt-col > .block {
+  position: absolute;
+  top: calc((var(--tt-item-hour) - var(--tt-grid-start)) * 100% / var(--tt-grid-hours));
+  height: calc(var(--tt-item-duration, 1) * 100% / var(--tt-grid-hours));
 }
 
-.tt-hours div {
+.tt-hour-row {
+  inset-inline: 0;
+  border-bottom: 1px solid var(--line-soft);
+  pointer-events: none;
+}
+
+.tt-hour-label {
+  display: block;
+  width: var(--tt-gutter-width);
+  height: 100%;
   padding: 2px 8px 0 0;
   text-align: right;
   font-size: 11px;
@@ -148,8 +171,6 @@ button { font-family: inherit; cursor: pointer; }
 .tt-col {
   position: relative;
   border-left: 1px solid var(--line);
-  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--line-soft) 0);
-  background-size: 100% calc(100% / var(--tt-hour-count));
 }
 
 .tt-col:last-child {
@@ -157,7 +178,6 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 .block {
-  position: absolute;
   left: 4px;
   right: 4px;
   border-radius: 8px;
@@ -566,14 +586,29 @@ button { font-family: inherit; cursor: pointer; }
   background: linear-gradient(180deg, #fff 0%, #f6fbfe 100%);
 }
 
-.timetable-page .card-timetable { padding: 18px 8px 24px; }
+.timetable-page .card-timetable {
+  --tt-block-padding: 20px;
+  --tt-heading-gap: 16px;
+  --tt-card-heading-height: 44px;
+  --tt-weekday-height: 52px;
+  gap: var(--tt-heading-gap);
+  padding: var(--tt-block-padding) 8px;
+}
+.timetable-page .card-timetable > .card-head { min-height: var(--tt-card-heading-height); }
 .timetable-page .card-timetable > :is(.card-head, .unscheduled) { margin-inline: 12px 8px; }
 .timetable-page .card-search { padding: 20px 23px 18px 25px; gap: 16px; }
 .timetable-heading, .search-heading { display: flex; align-items: center; gap: 20px; }
 .timetable-heading .card-title { font-size: 22px; }
 .search-heading { gap: 12px; font-size: 24px; }
-.timetable-page .tt { border-radius: 10px; overflow: hidden; background: #f9fcfe; }
-.timetable-page .tt-head { min-height: 52px; background: #def0fb; }
+.timetable-page .tt {
+  --tt-body-min-height: calc(var(--tt-base-hour-count) * 42px);
+  --tt-gutter-width: min(81px, 13%);
+  flex: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f9fcfe;
+}
+.timetable-page .tt-head { min-height: var(--tt-weekday-height); background: #def0fb; }
 .timetable-page .tt-head .tt-days div {
   display: grid;
   place-items: center;
@@ -581,16 +616,37 @@ button { font-family: inherit; cursor: pointer; }
   border-left: 1px solid var(--line);
   font-size: 16px;
 }
-.timetable-page .tt-gutter, .timetable-page .tt-hours { width: min(81px, 13%); }
 .timetable-page .tt-hours { background: #eaf6fd; }
-.timetable-page .tt-hours div {
+.timetable-page .tt-hour-label {
   display: grid;
   place-items: center;
   padding: 0;
-  border-bottom: 1px solid var(--line-soft);
   font-size: 16px;
   font-weight: 500;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .timetable-page .tt-body {
+    transition: --tt-grid-start 320ms ease-in-out, --tt-grid-hours 320ms ease-in-out;
+  }
+}
+
+.timetable-page .block { container: timetable-block / size; }
+
+@container timetable-block (max-height: 32px) {
+  .block-main { justify-content: center; padding: 0 18px 0 4px; }
+  .block-title { font-size: 11px; }
+  .block-room { display: none; }
+  .block-del {
+    top: 50%;
+    right: 2px;
+    width: 14px;
+    height: min(16px, 100cqh);
+    font-size: 12px;
+    transform: translateY(-50%);
+  }
+}
+
 .timetable-page .btn-outline { color: #006ba7; border-color: #a9cde6; border-radius: 18px; }
 .timetable-page .card-timetable > .card-head .btn { height: 44px; border-color: #008fcf; }
 .timetable-page .btn-primary, .card-search .chip-on { background: #006ba7; color: #fff; }
@@ -624,13 +680,14 @@ button { font-family: inherit; cursor: pointer; }
 @media (min-width: 901px) {
   .uniplan-content {
     --page-gutter: clamp(16px, 1.4vw, 40px);
+    --page-top: clamp(80px, 13.07dvh, 150px);
     --page-bottom: clamp(24px, 7.12dvh, 88px);
     --panel-gap: clamp(14px, 1.15vw, 32px);
     --panel-radius: 26px;
     min-height: 100dvh;
   }
 
-  .uniplan-content .topbar { min-height: clamp(80px, 13.07dvh, 150px); }
+  .uniplan-content .topbar { min-height: var(--page-top); }
 
   .uniplan-content > :is(.timetable-page, .calendar-page, .planner-page) {
     flex: 1;
@@ -647,7 +704,14 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 @media (min-width: 1121px) {
-  .timetable-page .tt { --tt-min-hour-height: 38px; flex: 1; }
+  .timetable-page .tt {
+    /* 시간 범위가 바뀌어도 본문 크기는 화면의 남은 공간을 기준으로 한다. */
+    --tt-body-min-height: max(
+      calc(var(--tt-base-hour-count) * 42px),
+      calc(100dvh - var(--page-top) - var(--page-bottom) - var(--tt-block-padding) * 2
+        - var(--tt-card-heading-height) - var(--tt-heading-gap) - var(--tt-weekday-height))
+    );
+  }
 }
 
 @media (max-width: 1120px) {

@@ -1,6 +1,6 @@
 
-import { useMemo } from 'react';
-import { getTimetableRange, blockPosition } from '../utils/time';
+import { useMemo, useState } from 'react';
+import { getTimetableRange, blockPosition, START_HOUR, END_HOUR } from '../utils/time';
 import { lectureColor } from '../utils/colors';
 
 const blocksForDay = (courses, day) =>
@@ -26,10 +26,17 @@ export default function Timetable({
   const { startHour, endHour, days } = range;
 
   const hourCount = endHour - startHour;
+  const [mountedHours, setMountedHours] = useState({ start: startHour, end: endHour });
+  const firstMountedHour = Math.min(mountedHours.start, startHour);
+  const lastMountedHour = Math.max(mountedHours.end, endHour);
+  // 시간 범위를 줄여도 기존 행이 바로 사라지지 않고 경계 밖으로 움직이게 한다.
+  if (firstMountedHour !== mountedHours.start || lastMountedHour !== mountedHours.end) {
+    setMountedHours({ start: firstMountedHour, end: lastMountedHour });
+  }
 
-  const HOURS = Array.from(
-    { length: hourCount },
-    (_, i) => startHour + i
+  const hours = Array.from(
+    { length: lastMountedHour - firstMountedHour },
+    (_, i) => firstMountedHour + i
   );
 
   const columnStyle = {
@@ -37,7 +44,10 @@ export default function Timetable({
   };
 
   return (
-    <div className="tt" style={{ '--tt-hour-count': hourCount }}>
+    <div className="tt" style={{
+      '--tt-hour-count': hourCount,
+      '--tt-base-hour-count': END_HOUR - START_HOUR,
+    }}>
 
       {/* 요일 제목 */}
       <div className="tt-head">
@@ -51,13 +61,18 @@ export default function Timetable({
       </div>
 
       {/* 시간표 본문 */}
-      <div className="tt-body">
+      <div className="tt-body" style={{ '--tt-grid-start': startHour, '--tt-grid-hours': hourCount }}>
 
         {/* 왼쪽 시간 표시 */}
         <div className="tt-hours">
-          {HOURS.map(hour => (
-            <div key={hour}>
-              {hour}
+          {hours.map(hour => (
+            <div
+              key={hour}
+              className="tt-hour-row"
+              aria-hidden={hour < startHour || hour >= endHour}
+              style={{ '--tt-item-hour': hour }}
+            >
+              <span className="tt-hour-label">{hour}</span>
             </div>
           ))}
         </div>

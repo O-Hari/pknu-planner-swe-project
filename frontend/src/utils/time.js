@@ -1,9 +1,9 @@
 
 import { DAYS } from '../data/courses';
 
-// 종료 시각은 마지막 행의 끝이므로 22시 행까지 표시하려면 23시가 필요하다.
-export const START_HOUR = 8;
-export const END_HOUR = 23;
+// 기본 시간표는 09:00부터 18:00까지이며 마지막 행은 17시다.
+export const START_HOUR = 9;
+export const END_HOUR = 18;
 
 // HH:MM -> 분 단위 변환
 export const toMin = (hhmm) => {
@@ -35,10 +35,8 @@ export function getTimetableRange(courses) {
   };
 }
 
-// 강의 블록 위치 계산
+// 시간표의 행과 강의 블록은 같은 시간 좌표를 사용한다.
 export function blockPosition(start, end, startHour, endHour) {
-  const total = (endHour - startHour) * 60;
-
   const s = toMin(start);
   const e = toMin(end);
 
@@ -47,8 +45,8 @@ export function blockPosition(start, end, startHour, endHour) {
   }
 
   return {
-    top: `${((s - startHour * 60) / total) * 100}%`,
-    height: `${((e - s) / total) * 100}%`,
+    '--tt-item-hour': s / 60,
+    '--tt-item-duration': (e - s) / 60,
   };
 }
 
