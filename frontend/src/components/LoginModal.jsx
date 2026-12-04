@@ -173,7 +173,7 @@ export default function LoginModal({ onClose }) {
           </button>
         </div>
 
-        <div style={{ textAlign: 'center', fontSize: '14px' }}>
+        <div style={{ textAlign: 'center', fontSize: '0.875rem' }}>
           {isSignup ? '이미 계정이 있으신가요?' : '계정이 없으신가요?'}
           {' '}
           <button

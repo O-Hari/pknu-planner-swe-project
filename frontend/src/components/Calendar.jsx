@@ -800,7 +800,7 @@ export default function Calendar({ user, timetableId, timetableRevision, onReque
                 ? ['calendar-selected-day']
                 : []
             }
-            height={desktopLayout ? '100%' : calendarView === 'timeGridWeek' ? 650 : 'auto'}
+            height={desktopLayout ? '100%' : calendarView === 'timeGridWeek' ? '40.625rem' : 'auto'}
             expandRows={desktopLayout}
             datesSet={handleDatesSet}
           />
