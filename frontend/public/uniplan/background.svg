@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1492" height="941" viewBox="180 0 1492 941" fill="none">
+  <defs>
+    <linearGradient id="paint1_linear_0_1" x1="0" y1="0" x2="804.4" y2="1429.28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0F8FD" />
+      <stop offset="0.48" stop-color="#F6FBFF" />
+      <stop offset="1" stop-color="#DBEFFD" />
+    </linearGradient>
+    <linearGradient id="paint0_linear_0_1" x1="0" y1="0" x2="804.4" y2="1429.28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0F8FD" />
+      <stop offset="0.48" stop-color="#F6FBFF" />
+      <stop offset="1" stop-color="#DBEFFD" />
+    </linearGradient>
+  </defs>
+  <path id="Vector" d="M1672 0H0V941H1672V0Z" fill="url(#paint0_linear_0_1)" />
+  <path id="Vector_2" d="M648 0H850C810 29 766 48 738 60C689 82 642 39 648 0ZM1022 0H1672V132C1483 97 1403 134 1275 146C1161 158 1130 62 1016 94C969 107 934 82 970 57C995 39 1009 20 1022 0ZM180 904C265 872 323 891 389 941H180V904ZM505 941C581 786 774 963 915 927C949 901 954 855 1018 858C1209 873 1411 927 1660 875L1672 868V941H505Z" fill="#C8E7FA" />
+  <path id="Vector_3" opacity="0.64" d="M1672 0H0V941H1672V0Z" fill="url(#paint1_linear_0_1)" />
+</svg>

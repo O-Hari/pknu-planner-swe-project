@@ -10,8 +10,9 @@ export default function TimetableWizard({ courses, onApply, onClose }) {
   const [checked, setChecked] = useState([]); // 체크한 강의 id
   const [groups, setGroups] = useState([]);   // [[강의, ...], ...]
   const [freeDays, setFreeDays] = useState([]);
-  const [minCredit, setMinCredit] = useState(0);
-  const [maxCredit, setMaxCredit] = useState(21);
+  // 입력칸 글자 그대로 저장 (지우고 새로 입력할 수 있게). 숫자로는 시간표 만들 때 바꾼다.
+  const [minCredit, setMinCredit] = useState('0');
+  const [maxCredit, setMaxCredit] = useState('21');
   const [results, setResults] = useState([]);
   const [index, setIndex] = useState(0);
   const [editingIndex, setEditingIndex] = useState(null); // 수정 중인 그룹 번호 (없으면 null)
@@ -54,7 +55,11 @@ const removeGroup = (i) => {
 };
 
   const generate = () => {
-    setResults(generateTimetables(groups, { freeDays, minCredit, maxCredit }));
+    setResults(generateTimetables(groups, {
+      freeDays,
+      minCredit: minCredit === '' ? 0 : Number(minCredit),   // 비우면 최소 제한 없음
+      maxCredit: maxCredit === '' ? 99 : Number(maxCredit),  // 비우면 최대 제한 없음
+    }));
     setIndex(0);
     setStep(3);
   };
@@ -157,12 +162,12 @@ const removeGroup = (i) => {
               <label className="field">
                 <span className="field-label">최소 학점</span>
                 <input className="input" type="number" min="0" value={minCredit}
-                  onChange={(e) => setMinCredit(Number(e.target.value))} />
+                  onChange={(e) => setMinCredit(e.target.value)} />
               </label>
               <label className="field">
                 <span className="field-label">최대 학점</span>
                 <input className="input" type="number" min="0" value={maxCredit}
-                  onChange={(e) => setMaxCredit(Number(e.target.value))} />
+                  onChange={(e) => setMaxCredit(e.target.value)} />
               </label>
             </div>
             <div className="dialog-actions">
