@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="33" viewBox="224 141 32 33" fill="none">
+  <g id="cal_3">
+    <g id="Group_7">
+      <path id="Vector_23" d="M231 147H249C251.209 147 253 148.791 253 151V167C253 169.209 251.209 171 249 171H231C228.791 171 227 169.209 227 167V151C227 148.791 228.791 147 231 147Z" stroke-width="3" stroke-linecap="round" stroke="#173C63" />
+      <path id="Vector_24" d="M227 154H253M234 144V150M246 144V150" stroke-width="3" stroke-linecap="round" stroke="#173C63" />
+    </g>
+    <path id="Vector_25" d="M232 158H236V162H232V158ZM238 158H242V162H238V158ZM244 158H248V162H244V158ZM232 164H236V168H232V164ZM238 164H242V168H238V164ZM244 164H248V168H244V164Z" fill="#173C63" />
+  </g>
+</svg>
