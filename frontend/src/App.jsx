@@ -16,7 +16,6 @@ import SyllabusCatalog from './components/SyllabusCatalog';
 
 const PAGES = [
   { id: 'timetable', label: '시간표', icon: 'calendar' },
-  { id: 'tasks', label: '할 일' },
   { id: 'calendar', label: '캘린더' },
   { id: 'syllabus', label: '강의계획서' },
 ];
@@ -196,7 +195,13 @@ export default function App() {
 
       {/* 왼쪽 사이드바 */}
       <aside className="uniplan-sidebar">
-        <img className="uniplan-logo" src="/uniplan/logo.svg" alt="UniPlan" width="134" height="105" />
+        <div className="uniplan-logo" role="img" aria-label="PKNU">
+          {/* 로고 이미지에서 엠블럼 부분만 보여주고, 아래 글자는 PKNU로 */}
+          <span className="uniplan-logo-mark">
+            <img src="/uniplan/logo.svg" alt="" width="134" height="105" />
+          </span>
+          <span className="uniplan-logo-text">PKNU</span>
+        </div>
 
         <nav className="uniplan-menu" aria-label="주 메뉴">
           {PAGES.map(({ id, label, icon = id }) => (
@@ -277,7 +282,7 @@ export default function App() {
                 </div>
               </div>
               <div className="btn-row">
-                <button className="btn btn-outline" onClick={() => setWizardOpen(true)} disabled={!canEditTimetable}>
+                <button className="btn btn-outline wizard-button" onClick={() => setWizardOpen(true)} disabled={!canEditTimetable}>
                   <img src="/uniplan/wizard.svg" alt="" width="19" height="25" />
                   시간표 마법사
                 </button>
@@ -348,14 +353,6 @@ export default function App() {
 
       {activePage === 'syllabus' && (
         <SyllabusCatalog courses={courses} loadState={loadState} onOpenSyllabus={setSyllabus} />
-      )}
-      {activePage === 'tasks' && (
-        <main className="planner-page">
-          <h1 className="page-title">할 일</h1>
-          <section className="card planner-results">
-            <p>할 일 등록과 완료 관리는 준비 중입니다.</p>
-          </section>
-        </main>
       )}
 
       {syllabus && <SyllabusModal key={syllabus.id} course={syllabus} onClose={() => setSyllabus(null)} />}

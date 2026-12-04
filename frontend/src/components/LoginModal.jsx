@@ -77,7 +77,7 @@ export default function LoginModal({ onClose }) {
       >
         <div className="dialog-head">
           <div>
-            <div className="eyebrow">UniPlan</div>
+            <div className="eyebrow">PKNU</div>
             <h3 className="dialog-title">
               {isSignup ? '회원가입' : '로그인'}
             </h3>

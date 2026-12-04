@@ -93,14 +93,8 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- 시간표 ---------- */
 
-.tt {
-  display: flex;
-  flex-direction: column;
-}
-
 .tt-head {
   display: flex;
-  flex: none;
 }
 
 .tt-gutter {
@@ -127,29 +121,40 @@ button { font-family: inherit; cursor: pointer; }
 
 .tt-body {
   display: flex;
-  flex: 1;
-  min-height: calc(var(--tt-hour-count) * var(--tt-min-hour-height, 42px));
+  margin-top: 0;
 }
 
 .tt-hours {
   width: 44px;
   flex: none;
-  display: grid;
-  grid-template-rows: repeat(var(--tt-hour-count), minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
 }
 
 .tt-hours div {
+  height: 60px;
+  min-height: 60px;
+  flex: none;
   padding: 2px 8px 0 0;
   text-align: right;
   font-size: 11px;
   color: var(--muted);
 }
 
+.tt-cols {
+  border-bottom: 1px solid var(--line);
+}
+
 .tt-col {
   position: relative;
   border-left: 1px solid var(--line);
-  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--line-soft) 0);
-  background-size: 100% calc(100% / var(--tt-hour-count));
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 59px,
+    var(--line-soft) 59px,
+    var(--line-soft) 60px
+  );
 }
 
 .tt-col:last-child {
@@ -393,6 +398,22 @@ button { font-family: inherit; cursor: pointer; }
   min-height: 100vh;
 }
 
+/* feat/implementing-interface 디자인: 사이드바 · 상단바 · 캘린더에만 새 색상을 적용한다. */
+.uniplan-sidebar,
+.uniplan-content > .topbar,
+.uniplan-content > .calendar-page,
+.uniplan-content > .planner-page {
+  --bg: #eef7fd;
+  --ink: #152e50;
+  --muted: #49637e;
+  --line: #d3e6f4;
+  --line-soft: #deedf7;
+  --field: #bedbef;
+  --accent: #112d57;
+  --accent-ink: #112d57;
+  --accent-soft: #e0f1fb;
+}
+
 .uniplan-sidebar {
   /* 1672px Figma 프레임을 기준으로 사이드바와 자산을 같은 비율로 조정한다. */
   --sidebar-unit: clamp(0.82px, calc(100vw / 1672), 1px);
@@ -410,10 +431,30 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 .uniplan-logo {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   flex: none;
   width: calc(134 * var(--sidebar-unit));
-  height: auto;
+}
+
+/* 로고 이미지의 윗부분(엠블럼)만 잘라서 보여준다 */
+.uniplan-logo-mark {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: calc(70 * var(--sidebar-unit));
+  overflow: hidden;
+}
+.uniplan-logo-mark img { display: block; width: 100%; height: auto; }
+
+.uniplan-logo-text {
+  margin-top: calc(4 * var(--sidebar-unit));
+  color: #00205b;
+  font-size: calc(34 * var(--sidebar-unit));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.5px;
 }
 
 .uniplan-mascot {
@@ -434,7 +475,8 @@ button { font-family: inherit; cursor: pointer; }
   flex-direction: column;
   flex: none;
   gap: calc(2 * var(--sidebar-unit));
-  margin-top: max(calc(20 * var(--sidebar-unit)), calc(28.48dvh - 142 * var(--sidebar-unit)));
+  /* 메뉴 세 개를 함께 24px 아래로 (원래: 20 / -142) */
+  margin-top: max(calc(44 * var(--sidebar-unit)), calc(28.48dvh - 118 * var(--sidebar-unit)));
 }
 
 .uniplan-menu-item {
@@ -517,7 +559,7 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--surface);
   box-shadow: 0 8px 24px rgba(21, 46, 80, 0.12);
 }
-.account-panel[hidden], .card-search[hidden], .search-advanced-fields[hidden] { display: none; }
+.account-panel[hidden], .card-search[hidden] { display: none; }
 
 .save-banner {
   display: flex;
@@ -572,25 +614,6 @@ button { font-family: inherit; cursor: pointer; }
 .timetable-heading, .search-heading { display: flex; align-items: center; gap: 20px; }
 .timetable-heading .card-title { font-size: 22px; }
 .search-heading { gap: 12px; font-size: 24px; }
-.timetable-page .tt { border-radius: 10px; overflow: hidden; background: #f9fcfe; }
-.timetable-page .tt-head { min-height: 52px; background: #def0fb; }
-.timetable-page .tt-head .tt-days div {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-left: 1px solid var(--line);
-  font-size: 16px;
-}
-.timetable-page .tt-gutter, .timetable-page .tt-hours { width: min(81px, 13%); }
-.timetable-page .tt-hours { background: #eaf6fd; }
-.timetable-page .tt-hours div {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 16px;
-  font-weight: 500;
-}
 .timetable-page .btn-outline { color: #006ba7; border-color: #a9cde6; border-radius: 18px; }
 .timetable-page .card-timetable > .card-head .btn { height: 44px; border-color: #008fcf; }
 .timetable-page .btn-primary, .card-search .chip-on { background: #006ba7; color: #fff; }
@@ -619,7 +642,6 @@ button { font-family: inherit; cursor: pointer; }
   color: #006ba7;
   font-size: 12px;
 }
-.search-advanced-fields { display: grid; gap: 10px; }
 
 @media (min-width: 901px) {
   .uniplan-content {
@@ -646,9 +668,6 @@ button { font-family: inherit; cursor: pointer; }
   .syllabus-table thead { position: sticky; top: 0; background: var(--surface); }
 }
 
-@media (min-width: 1121px) {
-  .timetable-page .tt { --tt-min-hour-height: 38px; flex: 1; }
-}
 
 @media (max-width: 1120px) {
   .uniplan-content .timetable-page { grid-template-columns: minmax(0, 1fr); }
@@ -684,3 +703,87 @@ button { font-family: inherit; cursor: pointer; }
   .timetable-page .card-timetable { padding-inline: 8px; overflow-x: auto; }
   .timetable-page .card-timetable > :is(.card-head, .unscheduled) { margin-inline: 6px; }
 }
+
+/* 상단바 아래 여백 줄이기: 상단바는 그대로 두고 아래 콘텐츠 전체를 24px 위로 올린다 */
+.uniplan-content > .topbar { margin-bottom: -24px; } /* 아이콘 아래 여백 = 아이콘 위 여백(30px) */
+/* 시간표 · 강의 검색 카드가 로그인 아이콘에 붙지 않도록, 캘린더 페이지(위 여백 24px)와 같은 높이에서 시작 */
+.uniplan-content > .timetable-page { padding-top: 24px; }
+/* 결과가 최소 3개는 보이도록 행 높이 · 아래 여백을 줄이고, 페이지 번호는 이전/다음 사이 가운데 정렬 */
+.syllabus-table th, .syllabus-table td { padding: 7px 12px; }
+.syllabus-table .btn-sm { height: 32px; }
+.planner-results > nav.btn-row { align-items: center; }
+
+@media (min-width: 901px) {
+  .uniplan-content {
+    --page-gutter: clamp(16px, 1.4vw, 40px);
+    --page-bottom: clamp(24px, 7.12dvh, 88px);
+    --panel-gap: clamp(14px, 1.15vw, 32px);
+    --panel-radius: 26px;
+    min-height: 100dvh;
+  }
+
+  .uniplan-content .topbar { min-height: clamp(80px, 13.07dvh, 150px); }
+
+  .uniplan-content > .calendar-page {
+    padding-inline: var(--page-gutter);
+    padding-bottom: var(--page-bottom);
+  }
+
+  /* 강의계획서 페이지 (feat/implementing-interface 그대로) */
+  .uniplan-content > .planner-page {
+    flex: 1;
+    padding-inline: var(--page-gutter);
+    padding-bottom: 16px; /* 결과 표를 위해 아래 여백 축소 */
+    gap: var(--panel-gap);
+  }
+  .planner-page { display: flex; flex-direction: column; }
+  .planner-page > .card { border-radius: var(--panel-radius); }
+  .planner-results { flex: 1; min-height: 220px; contain: size; }
+  .planner-results .syllabus-table { flex: 1; min-height: 0; overflow: auto; }
+  .syllabus-table thead { position: sticky; top: 0; background: var(--surface); }
+}
+
+@media (min-width: 671px) and (max-height: 600px) {
+  .uniplan-sidebar { overflow-y: auto; }
+  .uniplan-mascot { display: none; }
+  .uniplan-menu { margin-top: calc(20 * var(--sidebar-unit)); }
+}
+
+/* ---------- feat/implementing-interface 색상: 시간표 · 강의 검색 (레이아웃은 그대로) ---------- */
+.timetable-heading { display: flex; align-items: center; gap: 16px; }
+.search-heading { display: flex; align-items: center; gap: 12px; } /* 강의 검색 제목 + 돋보기 아이콘 */
+.card-search .chip[hidden] { display: none; }
+.search-filter-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.search-advanced { /* 상세 필터 펼치기/접기: 글자 링크 형태 */
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #006ba7;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 시간표: 요일 줄 · 시간 칸에만 색 */
+.card-timetable .tt-head { background: #def0fb; }
+.card-timetable .tt-head .tt-days { border-bottom-color: #d3e6f4; }
+.card-timetable .tt-head .tt-days div { color: #152e50; }
+.card-timetable .tt-hours { background: #eaf6fd; }
+.card-timetable .tt-hours div { color: #152e50; }
+
+/* 시간표 마법사 버튼 */
+.card-timetable .wizard-button { color: #006ba7; border-color: #008fcf; border-radius: 18px; }
+
+/* 강의 검색: 디자인과 같은 색 */
+.card-search {
+  --line: #d3e6f4;
+  --line-soft: #deedf7;
+  --field: #bedbef;
+}
+.card-search .input { background: #fcfeff; }
+.card-search .chip-on { background: #006ba7; border-color: #006ba7; color: #fff; }
+.card-search .btn-primary { background: #006ba7; color: #fff; }
+.card-search .btn-primary:disabled { background: #eef2f7; color: var(--muted); }
+.card-search .result { background: #f7fbfe; }
+.card-search .slot-tag { background: #e1f1fc; }
+.card-search .result-head { border-color: #a9cde6; }
+.card-search .result-list { scrollbar-color: #7aa9c8 transparent; }

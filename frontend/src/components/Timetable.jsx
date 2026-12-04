@@ -1,6 +1,6 @@
 
 import { useMemo } from 'react';
-import { getTimetableRange, blockPosition } from '../utils/time';
+import { getTimetableRange, blockPosition, PIXELS_PER_HOUR } from '../utils/time';
 import { lectureColor } from '../utils/colors';
 
 const blocksForDay = (courses, day) =>
@@ -26,6 +26,8 @@ export default function Timetable({
   const { startHour, endHour, days } = range;
 
   const hourCount = endHour - startHour;
+  // 한 시간 60px 고정: 기본 9~18시, 그 밖의 강의가 있으면 그만큼 늘어난다
+  const timetableHeight = hourCount * PIXELS_PER_HOUR;
 
   const HOURS = Array.from(
     { length: hourCount },
@@ -37,7 +39,7 @@ export default function Timetable({
   };
 
   return (
-    <div className="tt" style={{ '--tt-hour-count': hourCount }}>
+    <div className="tt">
 
       {/* 요일 제목 */}
       <div className="tt-head">
@@ -54,7 +56,7 @@ export default function Timetable({
       <div className="tt-body">
 
         {/* 왼쪽 시간 표시 */}
-        <div className="tt-hours">
+        <div className="tt-hours" style={{ height: timetableHeight }}>
           {HOURS.map(hour => (
             <div key={hour}>
               {hour}
@@ -63,7 +65,7 @@ export default function Timetable({
         </div>
 
         {/* 요일별 강의 영역 */}
-        <div className="tt-days tt-cols" style={columnStyle}>
+        <div className="tt-days tt-cols" style={{ ...columnStyle, height: timetableHeight }}>
           {days.map((day, dayIndex) => (
             <div className="tt-col" key={day}>
 
