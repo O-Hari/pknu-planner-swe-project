@@ -326,6 +326,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .pick-list { list-style: none; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
 .pick-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.pick-pinned .pick-item { background: var(--accent-soft, #e0f1fb); } /* 수정 중인 그룹 강의: 맨 위 고정 */
 .pick-title { font-size: 14px; font-weight: 700; min-width: 100px; }
 
 .group-list { display: flex; flex-direction: column; gap: 8px; }
