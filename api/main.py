@@ -15,7 +15,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://uniplan-torv.onrender.com",
+        "https://pknu-planner.onrender.com",
         "http://localhost:5173",
     ],
     allow_credentials=False,
