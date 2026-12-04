@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="37" height="38" viewBox="30 353 37 38" fill="none">
+  <g id="check">
+    <g id="Group_3">
+      <path id="Vector_12" d="M40 359H58C60.2091 359 62 360.791 62 363V381C62 383.209 60.2091 385 58 385H40C37.7909 385 36 383.209 36 381V363C36 360.791 37.7909 359 40 359Z" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#00205B" />
+      <path id="Vector_13" d="M42 372L47 377L56 367" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#00205B" />
+    </g>
+  </g>
+</svg>

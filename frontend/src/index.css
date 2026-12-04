@@ -1,0 +1,686 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #eef7fd;
+  --surface: #ffffff;
+  --ink: #152e50;
+  --muted: #49637e;
+  --line: #d3e6f4;
+  --line-soft: #deedf7;
+  --field: #bedbef;
+  --accent: #112d57;
+  --accent-ink: #112d57;
+  --accent-soft: #e0f1fb;
+  --danger: #a0301c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+}
+
+h1, h2, h3, dl, dd, ul { margin: 0; padding: 0; }
+button { font-family: inherit; cursor: pointer; }
+.sub { font-size: 13px; color: var(--muted); }
+.muted { color: var(--muted); }
+
+/* ---------- 레이아웃 ---------- */
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+.topbar {
+  height: 60px;
+  padding: 0 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.main { flex: 1; display: flex; gap: 24px; padding: 24px 32px 32px; align-items: stretch; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.card-timetable { flex: 6 1 0; } /* 60% */
+.card-side { flex: 4 1 0; }      /* 40% */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card-title { font-size: 20px; font-weight: 700; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-outline { background: #fff; color: var(--accent-ink); border-color: var(--accent); }
+.btn-ghost { background: #fff; color: var(--ink); border-color: var(--field); font-weight: 500; }
+.btn:disabled { background: #eef2f7; color: var(--muted); border-color: transparent; cursor: not-allowed; }
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ---------- 시간표 ---------- */
+
+.tt {
+  display: flex;
+  flex-direction: column;
+}
+
+.tt-head {
+  display: flex;
+  flex: none;
+}
+
+.tt-gutter {
+  width: 44px;
+  flex: none;
+}
+
+.tt-days {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.tt-head .tt-days {
+  border-bottom: 1px solid var(--line);
+}
+
+.tt-head .tt-days div {
+  padding: 8px 0 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tt-body {
+  display: flex;
+  flex: 1;
+  min-height: calc(var(--tt-hour-count) * var(--tt-min-hour-height, 42px));
+}
+
+.tt-hours {
+  width: 44px;
+  flex: none;
+  display: grid;
+  grid-template-rows: repeat(var(--tt-hour-count), minmax(0, 1fr));
+}
+
+.tt-hours div {
+  padding: 2px 8px 0 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tt-col {
+  position: relative;
+  border-left: 1px solid var(--line);
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--line-soft) 0);
+  background-size: 100% calc(100% / var(--tt-hour-count));
+}
+
+.tt-col:last-child {
+  border-right: 1px solid var(--line);
+}
+
+.block {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.block-main {
+  width: 100%;
+  height: 100%;
+  padding: 3px 26px 2px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.block-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.block-room {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.block-title, .block-room {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.block-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.65);
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.block.ghost {
+  padding: 3px 8px;
+  display: flex;
+  flex-direction: column;
+  border: 2px dashed var(--accent);
+  background: rgba(47, 91, 234, 0.08);
+  color: var(--accent-ink);
+  pointer-events: none;
+}
+
+
+/* ---------- 강의 검색 ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--field);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  height: 36px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--field);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.chip-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.result-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.result {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.result:hover, .result:focus-within { border-color: var(--accent); background: #f5f8ff; }
+.result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.result-title { font-size: 15px; font-weight: 700; }
+.slot-tag {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #eef2f7;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.result-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.conflict { margin-right: auto; font-size: 12px; font-weight: 500; color: var(--danger); }
+
+
+/* ---------- 강의계획서 팝업 ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 24, 32, 0.45);
+  z-index: 2000;
+}
+.dialog {
+  width: 100%;
+  max-width: 560px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: 16px;
+  background: #fff;
+}
+.dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); }
+.dialog-title { margin: 4px 0; font-size: 22px; font-weight: 700; }
+.info { display: grid; grid-template-columns: 72px 1fr; gap: 12px 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; }
+.info dt { font-weight: 700; }
+
+/* ---------- 시간표 마법사 ---------- */
+.dialog.wizard { max-width: 880px; max-height: calc(100vh - 48px); overflow-y: auto; }
+.form-row { display: flex; gap: 12px; }
+.form-row .field { flex: 1; min-width: 0; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.pick-list { list-style: none; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+.pick-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.pick-title { font-size: 14px; font-weight: 700; min-width: 100px; }
+
+.group-list { display: flex; flex-direction: column; gap: 8px; }
+.group-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
+
+.wiz-nav { display: flex; align-items: center; gap: 12px; }
+
+.card-search { contain: size; }                           /* 결과 개수가 카드 높이에 영향을 주지 않게 */
+.result-list { flex: 1; min-height: 0; overflow-y: auto; } /* 남는 공간만큼만 보이고 나머지는 스크롤 */
+.result { flex: none; }                                    /* 스크롤되는 동안 카드가 찌그러지지 않게 */
+
+.group-editing { background: #fff; outline: 2px solid var(--accent); }
+/* 강의계획서 PDF 뷰어 */
+.dialog-pdf { max-width: 960px; max-height: 94vh; overflow: auto; }
+.pdf-viewer { display: flex; flex-direction: column; gap: 8px; }
+.pdf-viewer iframe { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius: 8px; background: #f5f6f8; }
+.pdf-actions { display: flex; align-items: center; justify-content: space-between; }
+
+/* 시간 미정 강의 목록 (시간표 아래) */
+.unscheduled { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.unscheduled ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.unscheduled li { display: flex; align-items: center; gap: 6px; padding: 2px 4px 2px 0; border: 1px solid var(--line); border-radius: 8px; }
+/* 강의명 버튼: 테두리 없이 글자만, 마우스를 올리면 밑줄 */
+.unscheduled li .btn { border-color: transparent; background: transparent; }
+.unscheduled li .btn:hover { text-decoration: underline; }
+
+
+/* ---------- 로그인 · 저장 상태 ---------- */
+.save-status { font-size: 12px; font-weight: 500; color: var(--muted); }
+.save-status.save-error { color: var(--danger); }
+.save-banner { padding: 10px 32px; font-size: 13px; color: var(--danger); background: #fdf1ee; border-bottom: 1px solid var(--line); }
+.dialog.login { max-width: 400px; }
+.form-error { font-size: 13px; color: var(--danger); }
+
+/* ---------- 강의 검색 필터 ---------- */
+.card-search .form-row .field { min-width: 0; }
+.card-search .field-time { flex: 2; }
+.card-search .field-credit { flex: 1; }
+.picker { position: relative; }
+.picker-button { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; cursor: pointer; }
+.picker-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-panel {
+  max-height: 380px; overflow-y: auto;
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 10;
+  min-width: 100%; width: max-content;
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 24, 32, 0.12);
+}
+.picker-clear { margin-top: 4px; align-self: flex-end; }
+.picker-title { font-size: 13px; font-weight: 700; }
+.picker-title .sub { font-size: 12px; font-weight: 400; }
+.picker-chips { display: flex; flex-wrap: nowrap; gap: 8px; } /* 학점: 항상 한 줄 */
+.picker-chips .chip { padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.picker-group { display: flex; flex-direction: column; gap: 6px; }
+.picker-group-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.picker-grid { display: grid; grid-template-columns: repeat(2, 120px); gap: 6px 8px; }
+.picker-grid .chip { width: 100%; padding: 0 8px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.time-range { display: flex; align-items: center; gap: 6px; }
+.time-range .input { flex: 1; min-width: 0; }
+.card-search select.input { padding-right: 8px; cursor: pointer; }
+
+/* ===========================
+   UniPlan 전체 레이아웃
+=========================== */
+
+.uniplan-layout {
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+}
+
+.uniplan-sidebar {
+  /* 1672px Figma 프레임을 기준으로 사이드바와 자산을 같은 비율로 조정한다. */
+  --sidebar-unit: clamp(0.82px, calc(100vw / 1672), 1px);
+  position: sticky;
+  top: 0;
+  flex: 0 0 calc(181 * var(--sidebar-unit));
+  height: 100dvh;
+  overflow: hidden;
+  background: #dceffc url('/uniplan/sidebar.svg') center / 100% 100% no-repeat;
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(37 * var(--sidebar-unit)) calc(11 * var(--sidebar-unit)) 0;
+}
+
+.uniplan-logo {
+  display: block;
+  flex: none;
+  width: calc(134 * var(--sidebar-unit));
+  height: auto;
+}
+
+.uniplan-mascot {
+  position: absolute;
+  bottom: calc(-64 * var(--sidebar-unit));
+  left: 50%;
+  width: calc(145 * var(--sidebar-unit));
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.uniplan-menu {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: calc(2 * var(--sidebar-unit));
+  margin-top: max(calc(20 * var(--sidebar-unit)), calc(28.48dvh - 142 * var(--sidebar-unit)));
+}
+
+.uniplan-menu-item {
+  display: flex;
+  align-items: center;
+  gap: calc(13 * var(--sidebar-unit));
+  width: 100%;
+  min-height: calc(65 * var(--sidebar-unit));
+  padding: 0 calc(10 * var(--sidebar-unit)) 0 calc(19 * var(--sidebar-unit));
+  border: none;
+  border-radius: calc(27 * var(--sidebar-unit));
+  background: transparent;
+  color: #00205b;
+  font-size: calc(16 * var(--sidebar-unit));
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.uniplan-menu-item:hover {
+  background: #d2ebfa;
+}
+
+.uniplan-menu-item.active {
+  background: #00205b;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.uniplan-menu-icon {
+  width: calc(37 * var(--sidebar-unit));
+  height: calc(37 * var(--sidebar-unit));
+  object-fit: contain;
+  flex: none;
+}
+.uniplan-menu-item.active .uniplan-menu-icon { filter: brightness(0) invert(1); }
+
+.uniplan-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #eef7fd url('/uniplan/background.svg') center / 100% 100vh no-repeat;
+  background-position: center top;
+}
+
+.uniplan-content .topbar {
+  height: auto;
+  min-height: 123px;
+  padding: 0 30px;
+  justify-content: flex-end;
+  background: transparent;
+  border: 0;
+}
+
+.account-area { position: relative; z-index: 12; }
+.account-button {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f6fbff;
+}
+.account-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(21, 46, 80, 0.12);
+}
+.account-panel[hidden], .card-search[hidden], .search-advanced-fields[hidden] { display: none; }
+
+.save-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.planner-page {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 24px 32px 32px;
+}
+
+.page-title { font-size: 26px; }
+.planner-page p { margin: 0; }
+.syllabus-search { display: flex; align-items: center; gap: 8px; }
+.syllabus-search .input { flex: 1; min-width: 0; }
+.syllabus-search .btn { flex: none; }
+.syllabus-table { overflow-x: auto; }
+.syllabus-table table { width: 100%; border-collapse: collapse; }
+.syllabus-table th, .syllabus-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 14px;
+}
+.syllabus-table tbody th .sub { display: block; font-weight: 400; }
+.syllabus-table th:last-child, .syllabus-table td:last-child { text-align: right; white-space: nowrap; }
+.syllabus-table tbody tr:nth-child(odd) { background: #f6fafe; }
+.syllabus-table .btn { white-space: nowrap; }
+
+.uniplan-content .timetable-page {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 891fr) minmax(0, 537fr);
+  gap: 19px;
+  padding: 0 21px 67px 23px;
+}
+.timetable-page:has(.card-search[hidden]) { grid-template-columns: minmax(0, 1fr); }
+
+.timetable-page > .card {
+  border: 0;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #fff 0%, #f6fbfe 100%);
+}
+
+.timetable-page .card-timetable { padding: 18px 8px 24px; }
+.timetable-page .card-timetable > :is(.card-head, .unscheduled) { margin-inline: 12px 8px; }
+.timetable-page .card-search { padding: 20px 23px 18px 25px; gap: 16px; }
+.timetable-heading, .search-heading { display: flex; align-items: center; gap: 20px; }
+.timetable-heading .card-title { font-size: 22px; }
+.search-heading { gap: 12px; font-size: 24px; }
+.timetable-page .tt { border-radius: 10px; overflow: hidden; background: #f9fcfe; }
+.timetable-page .tt-head { min-height: 52px; background: #def0fb; }
+.timetable-page .tt-head .tt-days div {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-left: 1px solid var(--line);
+  font-size: 16px;
+}
+.timetable-page .tt-gutter, .timetable-page .tt-hours { width: min(81px, 13%); }
+.timetable-page .tt-hours { background: #eaf6fd; }
+.timetable-page .tt-hours div {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 16px;
+  font-weight: 500;
+}
+.timetable-page .btn-outline { color: #006ba7; border-color: #a9cde6; border-radius: 18px; }
+.timetable-page .card-timetable > .card-head .btn { height: 44px; border-color: #008fcf; }
+.timetable-page .btn-primary, .card-search .chip-on { background: #006ba7; color: #fff; }
+.timetable-page .btn-primary:disabled { background: #eef2f7; color: var(--muted); }
+.card-search .search-close { border-radius: 50%; color: #00205b; font-size: 26px; }
+.card-search .field-label { color: var(--ink); font-size: 14px; }
+.card-search .input { height: 48px; border-radius: 18px; background: #fcfeff; }
+.card-search .field:has(.chips) { margin-top: 4px; gap: 12px; }
+.card-search .field:has(#course-department) { gap: 10px; }
+.card-search .chip { min-width: 54px; height: 40px; border-radius: 22px; font-weight: 700; }
+.card-search .result-head { margin-top: 12px; padding-top: 16px; border-color: #a9cde6; }
+.card-search .result-head strong { font-size: 16px; }
+.card-search .result {
+  min-height: 120px;
+  padding: 14px 17px 12px;
+  border-radius: 18px;
+  background: #f7fbfe;
+}
+.card-search .slot-tag { border-radius: 16px; background: #e1f1fc; }
+.card-search .result-list { scrollbar-color: #7aa9c8 transparent; scrollbar-gutter: stable; }
+.search-filter-label { display: flex; align-items: baseline; justify-content: space-between; }
+.search-advanced {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #006ba7;
+  font-size: 12px;
+}
+.search-advanced-fields { display: grid; gap: 10px; }
+
+@media (min-width: 901px) {
+  .uniplan-content {
+    --page-gutter: clamp(16px, 1.4vw, 40px);
+    --page-bottom: clamp(24px, 7.12dvh, 88px);
+    --panel-gap: clamp(14px, 1.15vw, 32px);
+    --panel-radius: 26px;
+    min-height: 100dvh;
+  }
+
+  .uniplan-content .topbar { min-height: clamp(80px, 13.07dvh, 150px); }
+
+  .uniplan-content > :is(.timetable-page, .calendar-page, .planner-page) {
+    flex: 1;
+    padding-inline: var(--page-gutter);
+    padding-bottom: var(--page-bottom);
+  }
+
+  .uniplan-content .timetable-page, .planner-page { gap: var(--panel-gap); }
+  .planner-page { display: flex; flex-direction: column; }
+  .planner-page > .card { border-radius: var(--panel-radius); }
+  .planner-results { flex: 1; min-height: 220px; contain: size; }
+  .planner-results .syllabus-table { flex: 1; min-height: 0; overflow: auto; }
+  .syllabus-table thead { position: sticky; top: 0; background: var(--surface); }
+}
+
+@media (min-width: 1121px) {
+  .timetable-page .tt { --tt-min-hour-height: 38px; flex: 1; }
+}
+
+@media (max-width: 1120px) {
+  .uniplan-content .timetable-page { grid-template-columns: minmax(0, 1fr); }
+  .card-search { contain: none; }
+  .card-search .result-list { max-height: 520px; }
+}
+
+@media (min-width: 671px) and (max-height: 600px) {
+  .uniplan-sidebar { overflow-y: auto; }
+  .uniplan-mascot { display: none; }
+  .uniplan-menu { margin-top: calc(20 * var(--sidebar-unit)); }
+}
+
+@media (max-width: 670px) {
+  .uniplan-layout { flex-direction: column; }
+  .uniplan-sidebar {
+    position: static;
+    z-index: 11;
+    align-items: flex-start;
+    flex: none;
+    height: auto;
+    padding: 12px;
+    background-image: none;
+  }
+  .uniplan-logo { width: 76px; height: auto; }
+  .uniplan-mascot { display: none; }
+  .uniplan-menu { margin-top: 10px; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .uniplan-menu-item { width: auto; min-height: 0; padding: 8px; font-size: 14px; }
+  .uniplan-menu-icon { display: none; }
+  .uniplan-content .timetable-page, .planner-page, .uniplan-content .topbar { padding-inline: 12px; }
+  .uniplan-content .topbar { min-height: 72px; }
+  .uniplan-content .card { padding: 14px; }
+  .timetable-page .card-timetable { padding-inline: 8px; overflow-x: auto; }
+  .timetable-page .card-timetable > :is(.card-head, .unscheduled) { margin-inline: 6px; }
+}
