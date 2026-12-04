@@ -13,7 +13,7 @@ Limit = Annotated[int, Query(ge=1, le=100)]
 Offset = Annotated[int, Query(ge=0, le=2**31 - 1)]
 TERM_FIELDS = "id,academic_year,term_code,display_name,starts_on,ends_on"
 SECTION_FIELDS = (
-    "id,term_id,section_code,instructor_name,room_summary,capacity,enrolled_count,"
+    "id,term_id,section_code,department,instructor_name,room_summary,capacity,enrolled_count,"
     "course:courses(id,course_code,course_name,department,credits,course_type),"
     "meetings:class_meetings(id,weekday,starts_at,ends_at,period,room,week_pattern)"
 )

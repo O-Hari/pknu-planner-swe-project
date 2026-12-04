@@ -1,5 +1,5 @@
 
-import { DAYS } from '../data/courses';
+import { DAYS } from '../data/courses.js';
 
 // 기본 시간표는 09:00부터 18:00까지이며 마지막 행은 17시다.
 export const START_HOUR = 9;
@@ -131,7 +131,7 @@ export function toCourse(section) {
     id: section.id,
     title: c.course_name ?? '',
     professor: section.instructor_name ?? '',
-    dept: c.department ?? '',
+    dept: section.department ?? '',
     credit: Number(c.credits ?? 0),
     type: c.course_type ?? '',
     courseNo: c.course_code ?? '',
