@@ -93,14 +93,8 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- 시간표 ---------- */
 
-.tt {
-  display: flex;
-  flex-direction: column;
-}
-
 .tt-head {
   display: flex;
-  flex: none;
 }
 
 .tt-gutter {
@@ -127,29 +121,40 @@ button { font-family: inherit; cursor: pointer; }
 
 .tt-body {
   display: flex;
-  flex: 1;
-  min-height: calc(var(--tt-hour-count) * var(--tt-min-hour-height, 42px));
+  margin-top: 0;
 }
 
 .tt-hours {
   width: 44px;
   flex: none;
-  display: grid;
-  grid-template-rows: repeat(var(--tt-hour-count), minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
 }
 
 .tt-hours div {
+  height: 60px;
+  min-height: 60px;
+  flex: none;
   padding: 2px 8px 0 0;
   text-align: right;
   font-size: 11px;
   color: var(--muted);
 }
 
+.tt-cols {
+  border-bottom: 1px solid var(--line);
+}
+
 .tt-col {
   position: relative;
   border-left: 1px solid var(--line);
-  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--line-soft) 0);
-  background-size: 100% calc(100% / var(--tt-hour-count));
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 59px,
+    var(--line-soft) 59px,
+    var(--line-soft) 60px
+  );
 }
 
 .tt-col:last-child {
@@ -609,25 +614,6 @@ button { font-family: inherit; cursor: pointer; }
 .timetable-heading, .search-heading { display: flex; align-items: center; gap: 20px; }
 .timetable-heading .card-title { font-size: 22px; }
 .search-heading { gap: 12px; font-size: 24px; }
-.timetable-page .tt { border-radius: 10px; overflow: hidden; background: #f9fcfe; }
-.timetable-page .tt-head { min-height: 52px; background: #def0fb; }
-.timetable-page .tt-head .tt-days div {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-left: 1px solid var(--line);
-  font-size: 16px;
-}
-.timetable-page .tt-gutter, .timetable-page .tt-hours { width: min(81px, 13%); }
-.timetable-page .tt-hours { background: #eaf6fd; }
-.timetable-page .tt-hours div {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 16px;
-  font-weight: 500;
-}
 .timetable-page .btn-outline { color: #006ba7; border-color: #a9cde6; border-radius: 18px; }
 .timetable-page .card-timetable > .card-head .btn { height: 44px; border-color: #008fcf; }
 .timetable-page .btn-primary, .card-search .chip-on { background: #006ba7; color: #fff; }
@@ -682,9 +668,6 @@ button { font-family: inherit; cursor: pointer; }
   .syllabus-table thead { position: sticky; top: 0; background: var(--surface); }
 }
 
-@media (min-width: 1121px) {
-  .timetable-page .tt { --tt-min-hour-height: 38px; flex: 1; }
-}
 
 @media (max-width: 1120px) {
   .uniplan-content .timetable-page { grid-template-columns: minmax(0, 1fr); }

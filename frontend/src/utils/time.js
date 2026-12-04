@@ -1,9 +1,12 @@
 
 import { DAYS } from '../data/courses';
 
-// 종료 시각은 마지막 행의 끝이므로 22시 행까지 표시하려면 23시가 필요하다.
-export const START_HOUR = 8;
-export const END_HOUR = 23;
+// 기본 시간표 범위
+export const START_HOUR = 9;
+export const END_HOUR = 18;
+
+// 한 시간당 60px
+export const PIXELS_PER_HOUR = 60;
 
 // HH:MM -> 분 단위 변환
 export const toMin = (hhmm) => {
