@@ -361,6 +361,17 @@ button { font-family: inherit; cursor: pointer; }
 .pick-title { font-size: 0.875rem; font-weight: 700; min-width: 6.25rem; }
 
 .group-list { display: flex; flex-direction: column; gap: 0.5rem; }
+/* 공간이 모자라면 그룹 목록이 먼저 줄어들며 스크롤된다.
+   강의 목록·그룹 목록 모두 최소 3개(--list-min, JS가 실제 높이로 계산)는 보이고,
+   그래도 모자란 작은 화면에서는 마법사 창 전체가 스크롤된다 */
+.dialog.wizard > * { flex-shrink: 0; }
+/* 강의 목록은 검색 결과 수와 상관없이 같은 높이 → 타이핑할 때 창 크기·위치가 바뀌지 않는다 */
+.dialog.wizard > .pick-list { flex: 0 1 13.75rem; min-height: var(--list-min, 8.25rem); }
+/* 필수 그룹에 이미 들어간 강의: 흐리게, 체크 불가 */
+.pick-locked .pick-item { cursor: not-allowed; opacity: 0.5; }
+.pick-tag { margin-left: auto; flex: none; padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--accent-soft); font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+.pick-empty { padding: 1.5rem 0.75rem; text-align: center; font-size: 0.8125rem; color: var(--muted, #8a94a6); }
+.dialog.wizard > .group-list { flex: 0 1000 auto; min-height: var(--list-min, 0); overflow-y: auto; }
 .group-item { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 0.875rem; border-radius: 0.625rem; background: var(--accent-soft); font-size: 0.8125rem; }
 
 .wiz-nav { display: flex; align-items: center; gap: 0.75rem; }
