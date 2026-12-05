@@ -4,7 +4,7 @@ Swagger UI에서 강의 검색부터 시간표·개인 일정 등록까지 순�
 
 ## 테스트 환경 준비
 
-1. 개발용 Supabase 프로젝트에 [데이터베이스 마이그레이션](../database/supabase/migrations/) `001`~`004`를 순서대로 적용합니다. 기존 `003` 적용 환경에는 `004_section_departments.sql`을 추가 실행합니다. 이 마이그레이션은 기존 수집 정보로 분반별 개설 학과를 보정하며 분반 ID와 시간표 연결은 유지합니다. API를 재시작하거나 배포하기 전에 적용하세요.
+1. 개발용 Supabase 프로젝트에 [데이터베이스 마이그레이션](../database/supabase/migrations/) `001`~`003`을 순서대로 적용합니다.
 2. 프로젝트 루트의 `.env`에 같은 프로젝트의 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`를 설정합니다. 레거시 프로젝트에서는 publishable 키 항목을 비우고 `SUPABASE_ANON_KEY`를 사용할 수 있습니다. 서버용 키는 서버의 `.env`에 보관합니다.
 3. [README의 적재 절차](../README.md#4-검증-및-supabase-적재)를 따라 테스트할 강의계획서 PDF를 적재합니다. 충돌 테스트에는 같은 학기의 겹치는 분반 두 개가 필요합니다. 캘린더에서 날짜별 강의까지 확인하려면 테스트 학기의 `academic_terms.starts_on`과 `ends_on`을 채웁니다.
 4. 사용자 격리 테스트에 사용할 Supabase Auth 계정 A와 B를 준비합니다. 사용할 테스트 계정의 이메일과 비밀번호를 루트 `.env`의 `API_TEST_EMAIL`과 `API_TEST_PASSWORD`에 입력합니다.
@@ -51,35 +51,6 @@ Swagger UI용 토큰만 발급받으려면 아래 명령을 실행합니다. [Su
 | `GET /api/v1/sections/{section_id}/syllabi/{syllabus_id}/download` | `200`, `expires_in: 300`. 응답의 `url`을 열어 PDF가 표시되는지 확인합니다. |
 
 검색에 `weekday=8`을 보내면 `422`가 반환됩니다. 존재하지 않는 분반 ID로 상세를 요청하면 `404`와 `detail.code: section_not_found`가 반환됩니다.
-
-### 분반별 개설 학과 확인
-
-`Section.department`는 해당 학기·분반의 개설 학과입니다. `course.department`는 교과목에 남아 있는 기존 공통 값이므로 개설 학과 표시·필터에 사용하지 않습니다.
-
-- `GET /api/v1/sections?course_code=105635`로 같은 학수번호의 여러 분반에서 `department`가 각각의 개설 학과로 반환되는지 확인합니다.
-- `GET /api/v1/sections?course_code=105635&department=미생물학과`는 해당 학과의 분반만 반환해야 합니다. 상세 조회와 시간표의 중첩된 `section.department`도 같은 값이어야 합니다.
-- `004` 적용과 API·프론트엔드 배포 후 새로고침하면 이전 형식의 강의 목록 캐시는 폐기됩니다. PDF 재수집이나 재업로드는 필요하지 않습니다.
-
-수정 후에는 다음 SQL의 `mismatched_sections`가 `0`인지 확인합니다. 국문 계획서가 있는 분반의 개설 학과를 수집 원본과 비교합니다.
-
-```sql
-select count(distinct s.id) as mismatched_sections
-from public.course_sections s
-join public.syllabus_files f on f.course_section_id = s.id
-where f.course_metadata ->> 'variant' = 'kor'
-  and nullif(btrim(f.course_metadata ->> 'department'), '') is not null
-  and s.department is distinct from left(btrim(f.course_metadata ->> 'department'), 120);
-```
-
-회귀 테스트는 실제 Supabase를 변경하지 않습니다. 프로젝트 루트에서 API 테스트를, `frontend`에서 화면용 데이터 변환과 캐시 테스트를 실행합니다.
-
-```powershell
-python -m unittest discover -s tests -v
-cd frontend
-npm test
-```
-
-마이그레이션 통합 테스트는 `psycopg`가 설치되어 있고 `POSTGRES_BIN`에 로컬 PostgreSQL의 `bin` 디렉터리를 지정한 경우에만 실행합니다. 별도의 임시 DB를 만들어 `001`~`004`, 기존 데이터 보정, 검색 필터, 신규·수정·삭제 시 자동 동기화, 재실행, 시간표 연결 유지, 일반 사용자 쓰기 제한을 검증하고 서버를 종료합니다. 이 설정이 없으면 해당 테스트만 건너뜁니다.
 
 ## 시간표 관련
 

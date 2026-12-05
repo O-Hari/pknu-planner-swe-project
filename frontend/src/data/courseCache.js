@@ -1,7 +1,7 @@
 // 한 번 받은 강의 목록을 브라우저(localStorage)에 저장해 두고, 다음 방문 때 바로 보여준다.
 // 저장 형식이나 toCourse 변환 규칙을 바꾸면 VERSION을 올려서 옛 저장본을 버리게 한다.
 const KEY = 'timetable:courses';
-const VERSION = 2;
+const VERSION = 1;
 
 export function loadCachedCourses() {
   try {

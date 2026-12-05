@@ -45,7 +45,6 @@ class Section(BaseModel):
     id: int
     term_id: int
     section_code: str
-    department: str | None
     course: Course
     instructor_name: str | None
     room_summary: str | None

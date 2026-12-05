@@ -15,8 +15,7 @@
 ├── database/supabase/migrations/
 │   ├── 001_core_schema.sql          # 강의·시간표·개인 일정 스키마 및 RLS
 │   ├── 002_syllabus_files.sql       # PDF 저장 버킷 및 수집 메타데이터 테이블
-│   ├── 003_planner_api.sql          # 강의 카탈로그 연동 및 시간표 충돌 검사
-│   └── 004_section_departments.sql  # 분반별 개설 학과 보정 및 자동 동기화
+│   └── 003_planner_api.sql          # 강의 카탈로그 연동 및 시간표 충돌 검사
 ├── scripts/
 │   ├── requirements.txt            # Python 의존성
 │   ├── syllabus/                   # 공개 목록 조회·PDF 수집·정보 추출
@@ -56,8 +55,6 @@ python -m pip install -r scripts/requirements.txt
 ### 2-1. 프로젝트 생성 및 SQL 적용
 
 Supabase 프로젝트를 준비한 뒤, 해당 프로젝트의 **SQL Editor**에서 아래 파일 내용을 **순서대로** 실행합니다. 현재 저장소에는 로컬 Supabase 실행 설정이 없으므로 SQL Editor를 이용하는 절차를 기준으로 합니다.
-
-신규 환경은 `001`~`004`를 번호순으로 적용합니다. 기존 `003` 적용 환경은 [004_section_departments.sql](database/supabase/migrations/004_section_departments.sql)을 추가 실행한 뒤 API와 프론트엔드를 재시작하거나 배포합니다. `004`는 이미 저장된 수집 정보로 분반별 개설 학과를 보정하며, 기존 분반 ID와 시간표 연결을 유지합니다. 적용 후 확인 방법은 [API 테스트 가이드](docs/API_TEST_GUIDE.md#분반별-개설-학과-확인)를 참고하세요.
 
 | 순서 | SQL 파일 | 생성·설정 내용 |
 |---|---|---|
